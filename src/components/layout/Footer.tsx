@@ -4,7 +4,7 @@ import { nav, parish } from "@/data/site";
 
 export function Footer() {
   return (
-    <footer className="border-t border-border bg-surface">
+    <footer className="border-t border-border bg-surface print:hidden">
       <div className="container-page grid gap-12 py-16 md:grid-cols-[1.4fr_1fr_1fr]">
         <div>
           <div className="flex items-center gap-2.5">
@@ -81,8 +81,8 @@ export function Footer() {
       <div className="border-t border-border">
         <div className="container-page flex flex-col gap-2 py-6 text-xs text-muted-foreground md:flex-row md:items-center md:justify-between">
           <p>
-            CNPJ 799.154.076/0050-00 — Paróquia Nossa Senhora Aparecida, Vila esperança,
-            Maringá — Arquidiocese de Maringá
+            CNPJ 799.154.076/0050-00 — Paróquia Nossa Senhora Aparecida, Vila esperança, Maringá —
+            Arquidiocese de Maringá
           </p>
         </div>
       </div>

@@ -26,7 +26,7 @@ export const Route = createFileRoute("/sitemap.xml")({
           { path: "/ave12", changefreq: "monthly", priority: "0.8" },
           { path: "/camisetas", changefreq: "monthly", priority: "0.7" },
           { path: "/show-de-premios", changefreq: "weekly", priority: "0.9" },
-          { path: "/premiacoes", changefreq: "monthly", priority: "0.7" },
+          { path: "/link-bio", changefreq: "monthly", priority: "0.6" },
           // galeria removed
           { path: "/horarios", changefreq: "monthly", priority: "0.8" },
           { path: "/regulamento", changefreq: "yearly", priority: "0.6" },

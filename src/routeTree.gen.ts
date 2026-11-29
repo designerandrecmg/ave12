@@ -21,7 +21,7 @@ import { Route as FaqRouteImport } from './routes/faq'
 import { Route as GaleriaRouteImport } from './routes/galeria'
 import { Route as HistoriaRouteImport } from './routes/historia'
 import { Route as HorariosRouteImport } from './routes/horarios'
-import { Route as PremiacoesRouteImport } from './routes/premiacoes'
+import { Route as LinkBioRouteImport } from './routes/link-bio'
 import { Route as RegulamentoRouteImport } from './routes/regulamento'
 import { Route as ShowDePremiosRouteImport } from './routes/show-de-premios'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
@@ -90,9 +90,9 @@ const HorariosRoute = HorariosRouteImport.update({
   path: '/horarios',
   getParentRoute: () => rootRouteImport,
 } as any)
-const PremiacoesRoute = PremiacoesRouteImport.update({
-  id: '/premiacoes',
-  path: '/premiacoes',
+const LinkBioRoute = LinkBioRouteImport.update({
+  id: '/link-bio',
+  path: '/link-bio',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RegulamentoRoute = RegulamentoRouteImport.update({
@@ -139,7 +139,7 @@ export interface FileRoutesByFullPath {
   '/galeria': typeof GaleriaRoute
   '/historia': typeof HistoriaRoute
   '/horarios': typeof HorariosRoute
-  '/premiacoes': typeof PremiacoesRoute
+  '/link-bio': typeof LinkBioRoute
   '/regulamento': typeof RegulamentoRoute
   '/show-de-premios': typeof ShowDePremiosRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -160,7 +160,7 @@ export interface FileRoutesByTo {
   '/galeria': typeof GaleriaRoute
   '/historia': typeof HistoriaRoute
   '/horarios': typeof HorariosRoute
-  '/premiacoes': typeof PremiacoesRoute
+  '/link-bio': typeof LinkBioRoute
   '/regulamento': typeof RegulamentoRoute
   '/show-de-premios': typeof ShowDePremiosRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -182,7 +182,7 @@ export interface FileRoutesById {
   '/galeria': typeof GaleriaRoute
   '/historia': typeof HistoriaRoute
   '/horarios': typeof HorariosRoute
-  '/premiacoes': typeof PremiacoesRoute
+  '/link-bio': typeof LinkBioRoute
   '/regulamento': typeof RegulamentoRoute
   '/show-de-premios': typeof ShowDePremiosRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -205,7 +205,7 @@ export interface FileRouteTypes {
     | '/galeria'
     | '/historia'
     | '/horarios'
-    | '/premiacoes'
+    | '/link-bio'
     | '/regulamento'
     | '/show-de-premios'
     | '/sitemap.xml'
@@ -226,7 +226,7 @@ export interface FileRouteTypes {
     | '/galeria'
     | '/historia'
     | '/horarios'
-    | '/premiacoes'
+    | '/link-bio'
     | '/regulamento'
     | '/show-de-premios'
     | '/sitemap.xml'
@@ -247,7 +247,7 @@ export interface FileRouteTypes {
     | '/galeria'
     | '/historia'
     | '/horarios'
-    | '/premiacoes'
+    | '/link-bio'
     | '/regulamento'
     | '/show-de-premios'
     | '/sitemap.xml'
@@ -269,7 +269,7 @@ export interface RootRouteChildren {
   GaleriaRoute: typeof GaleriaRoute
   HistoriaRoute: typeof HistoriaRoute
   HorariosRoute: typeof HorariosRoute
-  PremiacoesRoute: typeof PremiacoesRoute
+  LinkBioRoute: typeof LinkBioRoute
   RegulamentoRoute: typeof RegulamentoRoute
   ShowDePremiosRoute: typeof ShowDePremiosRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
@@ -364,11 +364,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HorariosRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/premiacoes': {
-      id: '/premiacoes'
-      path: '/premiacoes'
-      fullPath: '/premiacoes'
-      preLoaderRoute: typeof PremiacoesRouteImport
+    '/link-bio': {
+      id: '/link-bio'
+      path: '/link-bio'
+      fullPath: '/link-bio'
+      preLoaderRoute: typeof LinkBioRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/regulamento': {
@@ -429,7 +429,7 @@ const rootRouteChildren: RootRouteChildren = {
   GaleriaRoute: GaleriaRoute,
   HistoriaRoute: HistoriaRoute,
   HorariosRoute: HorariosRoute,
-  PremiacoesRoute: PremiacoesRoute,
+  LinkBioRoute: LinkBioRoute,
   RegulamentoRoute: RegulamentoRoute,
   ShowDePremiosRoute: ShowDePremiosRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,

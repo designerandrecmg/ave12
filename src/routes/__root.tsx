@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
   Link,
+  useRouterState,
   createRootRouteWithContext,
   useRouter,
   HeadContent,
@@ -143,6 +144,7 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const isLinkBio = useRouterState({ select: (state) => state.location.pathname === "/link-bio" });
 
   useEffect(() => {
     const isEditable = (target: EventTarget | null) =>
@@ -190,15 +192,15 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <div className="flex min-h-screen flex-col">
-        <Header />
+      <div className={`flex min-h-screen flex-col ${isLinkBio ? "bg-[#070A14]" : ""}`}>
+        {!isLinkBio && <Header />}
         <main className="flex-1">
           {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
           <Outlet />
         </main>
-        <Footer />
+        {!isLinkBio && <Footer />}
       </div>
-      <FaqChatWidget />
+      {!isLinkBio && <FaqChatWidget />}
     </QueryClientProvider>
   );
 }

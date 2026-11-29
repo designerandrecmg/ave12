@@ -29,7 +29,7 @@ export function Header() {
   useEffect(() => setOpen(false), [pathname]);
 
   return (
-    <div className="fixed inset-x-0 top-0 z-50 px-3 pt-3">
+    <div className="fixed inset-x-0 top-0 z-50 px-3 pt-3 print:hidden">
       <nav
         aria-label="Menu principal"
         className={`container-page flex items-center gap-3 rounded-3xl py-2.5 transition-all duration-500 ${
@@ -49,7 +49,9 @@ export function Header() {
           </span>
           <span className="hidden leading-tight sm:block">
             <span className="block text-sm font-semibold">Paróquia N. Sra. Aparecida</span>
-            <span className="block text-[11px] text-muted-foreground">Portal Oficial · Missas · Contato</span>
+            <span className="block text-[11px] text-muted-foreground">
+              Portal Oficial · Missas · Contato
+            </span>
           </span>
         </Link>
 

@@ -3,6 +3,8 @@ import { Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageHero } from "@/components/site/Section";
 import { Reveal } from "@/components/site/Reveal";
+import { parish } from "@/data/site";
+import paroquiaLogo from "@/assets/pnsa_mga.jpg";
 
 export const Route = createFileRoute("/regulamento")({
   component: Regulamento,
@@ -74,22 +76,43 @@ const sections = [
 
 function Regulamento() {
   return (
-    <>
-      <PageHero
-        eyebrow="Documento oficial"
-        title="Regulamento"
-        description="Regras de participação, sorteio e entrega dos prêmios do Show de Prêmios da paróquia."
-      >
-        <Button size="lg" variant="outline" className="rounded-full" onClick={() => window.print()}>
-          <Download className="size-4" aria-hidden /> Baixar em PDF
-        </Button>
-      </PageHero>
+    <div className="regulamento-print">
+      <div className="print:hidden">
+        <PageHero
+          eyebrow="Documento oficial"
+          title="Regulamento"
+          description="Regras de participação, sorteio e entrega dos prêmios do Show de Prêmios da paróquia."
+        >
+          <Button
+            size="lg"
+            variant="outline"
+            className="rounded-full"
+            onClick={() => window.print()}
+          >
+            <Download className="size-4" aria-hidden /> Baixar em PDF
+          </Button>
+        </PageHero>
+      </div>
 
-      <section className="section-y">
-        <div className="container-page max-w-3xl">
+      <section className="section-y print:py-0">
+        <div className="container-page max-w-3xl print:max-w-none print:px-0">
+          <header className="regulamento-print-header mb-8 hidden flex-col gap-4 rounded-2xl bg-gradient-brand p-5 text-white print:flex sm:flex-row sm:items-center sm:gap-6">
+            <img
+              src={paroquiaLogo}
+              alt={`Logo da ${parish.name}`}
+              className="h-16 w-24 shrink-0 object-contain"
+            />
+            <div className="min-w-0">
+              <p className="text-base font-bold sm:text-lg">{parish.name}</p>
+              <p className="mt-1 text-sm font-semibold">Regulamento do Show de Prêmios</p>
+              <p className="mt-2 break-words text-xs leading-relaxed">
+                {parish.phone} · {parish.address}
+              </p>
+            </div>
+          </header>
           {sections.map((section, i) => (
             <Reveal key={section.title} delay={i * 0.04}>
-              <div className="border-b border-border pb-8 last:border-0">
+              <div className="regulamento-print-section border-b border-border pb-8 last:border-0">
                 <h2 className="mt-8 text-xl font-semibold">{section.title}</h2>
                 <ul className="mt-4 space-y-3">
                   {section.items.map((item) => (
@@ -110,6 +133,6 @@ function Regulamento() {
           ))}
         </div>
       </section>
-    </>
+    </div>
   );
 }

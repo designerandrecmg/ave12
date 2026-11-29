@@ -6,7 +6,9 @@ import {
   ChevronDown,
   Clock,
   ExternalLink,
+  Facebook,
   Instagram,
+  Link2,
   MapPin,
   MessageCircle,
   Newspaper,
@@ -52,37 +54,65 @@ export const Route = createFileRoute("/")({
   }),
 });
 
-const quickCards = [
-  { icon: Clock, title: "Missas", text: "Sex 7h · Sáb 19h30 · Dom 8h, 18h", to: "/horarios" },
+const quickCardGroups = [
   {
-    icon: Phone,
-    title: "Secretaria",
-    text: `${parish.phone} · Seg–sex 08h–11h30, 13h30–18h · Sáb 08h–12h`,
-    to: "/horarios",
+    title: "Informações e serviços",
+    cards: [
+      {
+        icon: Link2,
+        title: "Acesso rápido",
+        text: "Horários, grupos e canais oficiais em um só lugar.",
+        to: "/link-bio",
+      },
+      { icon: Clock, title: "Missas", text: "Sex 7h · Sáb 19h30 · Dom 8h, 18h", to: "/horarios" },
+      {
+        icon: Phone,
+        title: "Secretaria",
+        text: `${parish.phone} · Seg–sex 08h–11h30, 13h30–18h · Sáb 08h–12h`,
+        to: "/horarios",
+      },
+      {
+        icon: CalendarDays,
+        title: "Confissões",
+        text: "Qua 14h–16h · Sex 8h30–11h · Sáb 8h30–11h",
+        to: "/horarios",
+      },
+      {
+        icon: MapPin,
+        title: "Localização",
+        text: "Praça Nossa Senhora Aparecida · Vila Esperança",
+        href: parish.maps,
+      },
+    ],
   },
   {
-    icon: CalendarDays,
-    title: "Confissões",
-    text: "Qua 14h–16h · Sex 8h30–11h · Sáb 8h30–11h",
-    to: "/horarios",
-  },
-  {
-    icon: MapPin,
-    title: "Localização",
-    text: "Praça Nossa Senhora Aparecida · Vila Esperança",
-    href: parish.maps,
-  },
-  {
-    icon: MessageCircle,
-    title: "WhatsApp",
-    text: "Fale com a secretaria",
-    href: parish.whatsapp,
-  },
-  {
-    icon: Instagram,
-    title: "Instagram",
-    text: "@pnsa_mga",
-    href: parish.instagram,
+    title: "Canais da comunidade",
+    cards: [
+      {
+        icon: Radio,
+        title: "Rádio Colmeia",
+        text: "Ouça ao vivo a programação da Rádio Colmeia e entre em contato com a comunidade.",
+        href: "https://colmeiafm.com.br/",
+      },
+      {
+        icon: MessageCircle,
+        title: "WhatsApp",
+        text: "Fale com a secretaria",
+        href: parish.whatsapp,
+      },
+      {
+        icon: Instagram,
+        title: "Instagram",
+        text: "@pnsa_mga",
+        href: parish.instagram,
+      },
+      {
+        icon: Facebook,
+        title: "Facebook",
+        text: "@pnsa.maringa",
+        href: "https://www.facebook.com/pnsa.maringa",
+      },
+    ],
   },
 ];
 
@@ -558,55 +588,44 @@ function Home() {
             title="Tudo o que você precisa, em um toque"
             description="Os serviços mais procurados da comunidade, sempre à mão."
           />
-          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            <Reveal delay={0.02}>
-              <a
-                href="https://colmeiafm.com.br/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="surface-card block h-full p-6"
-              >
-                <span className="flex size-11 items-center justify-center rounded-2xl bg-accent text-accent-foreground">
-                  <Radio className="size-5" aria-hidden />
-                </span>
-                <h3 className="mt-5 text-base font-semibold">Rádio Colmeia</h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-                  Ouça ao vivo a programação da Rádio Colmeia e entre em contato com a comunidade.
-                </p>
-              </a>
-            </Reveal>
-            {quickCards.map((card, i) => {
-              const content = (
-                <>
-                  <span className="flex size-11 items-center justify-center rounded-2xl bg-accent text-accent-foreground">
-                    <card.icon className="size-5" aria-hidden />
-                  </span>
-                  <h3 className="mt-5 text-base font-semibold">{card.title}</h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-                    {card.text}
-                  </p>
-                </>
-              );
-              return (
-                <Reveal key={card.title} delay={i * 0.05}>
-                  {card.to ? (
-                    <Link to={card.to} className="surface-card block h-full p-6">
-                      {content}
-                    </Link>
-                  ) : (
-                    <a
-                      href={card.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="surface-card block h-full p-6"
-                    >
-                      {content}
-                    </a>
-                  )}
-                </Reveal>
-              );
-            })}
-          </div>
+          {quickCardGroups.map((group) => (
+            <div key={group.title} className="mt-8 first:mt-10">
+              <h3 className="text-sm font-semibold text-muted-foreground">{group.title}</h3>
+              <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {group.cards.map((card, i) => {
+                  const content = (
+                    <>
+                      <span className="flex size-11 items-center justify-center rounded-2xl bg-accent text-accent-foreground">
+                        <card.icon className="size-5" aria-hidden />
+                      </span>
+                      <h4 className="mt-5 text-base font-semibold">{card.title}</h4>
+                      <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+                        {card.text}
+                      </p>
+                    </>
+                  );
+                  return (
+                    <Reveal key={card.title} delay={i * 0.05}>
+                      {card.to ? (
+                        <Link to={card.to} className="surface-card block h-full p-6">
+                          {content}
+                        </Link>
+                      ) : (
+                        <a
+                          href={card.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="surface-card block h-full p-6"
+                        >
+                          {content}
+                        </a>
+                      )}
+                    </Reveal>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
         </div>
       </section>
 

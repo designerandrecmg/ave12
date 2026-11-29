@@ -111,10 +111,10 @@ function ShowDePremios() {
           <SectionTitle
             eyebrow="Premiações"
             title="O que você pode ganhar"
-            description="Prêmios confirmados pela comissão organizadora. A lista completa também está na página Premiações."
+            description="Confira todos os prêmios confirmados pela comissão organizadora."
           />
           <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {prizes.slice(0, 4).map((prize, i) => (
+            {prizes.map((prize, i) => (
               <Reveal key={prize.title} delay={i * 0.05}>
                 <div
                   className={`h-full rounded-3xl p-6 ${
@@ -130,11 +130,6 @@ function ShowDePremios() {
                 </div>
               </Reveal>
             ))}
-          </div>
-          <div className="mt-8">
-            <Button asChild variant="ghost" className="rounded-full">
-              <Link to="/premiacoes">Ver todas as premiações</Link>
-            </Button>
           </div>
         </div>
       </section>

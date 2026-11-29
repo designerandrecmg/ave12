@@ -218,3 +218,19 @@
     padding-block: 7rem;
   }
 }
+
+@media print {
+  .regulamento-print {
+    color: #000;
+    background: #fff;
+  }
+
+  .regulamento-print-header {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .regulamento-print-section {
+    break-inside: avoid;
+  }
+}

@@ -27,7 +27,7 @@ export function FaqChatWidget() {
         <section
           id="faq-chat-panel"
           aria-label="Ajuda da paróquia"
-          className="fixed right-4 bottom-24 z-[60] flex h-[min(36rem,calc(100dvh-8rem))] w-[calc(100vw-2rem)] max-w-sm flex-col overflow-hidden rounded-3xl border border-border bg-background shadow-[var(--shadow-lift)]"
+          className="fixed right-4 bottom-24 z-[60] flex h-[min(36rem,calc(100dvh-8rem))] w-[calc(100vw-2rem)] max-w-sm flex-col overflow-hidden rounded-3xl border border-border bg-background shadow-[var(--shadow-lift)] print:hidden"
         >
           <header className="flex items-center gap-3 border-b border-border bg-surface p-4">
             <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-accent text-primary">
@@ -125,7 +125,7 @@ export function FaqChatWidget() {
       <Button
         type="button"
         size="icon"
-        className="fixed right-4 bottom-4 z-[60] size-14 rounded-full shadow-[var(--shadow-lift)]"
+        className="fixed right-4 bottom-4 z-[60] size-14 rounded-full shadow-[var(--shadow-lift)] print:hidden"
         aria-label={isOpen ? "Fechar ajuda" : "Abrir ajuda"}
         aria-expanded={isOpen}
         aria-controls="faq-chat-panel"

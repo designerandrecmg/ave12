@@ -35,7 +35,6 @@ export const nav = [
   { label: "Centro Catequético", to: "/centro-catequetico" },
   { label: "Camisetas", to: "/camisetas" },
   { label: "Show de Prêmios", to: "/show-de-premios" },
-  { label: "Premiações", to: "/premiacoes" },
   // Galeria removida
   { label: "Horários", to: "/horarios" },
   { label: "Regulamento", to: "/regulamento" },
