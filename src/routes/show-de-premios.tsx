@@ -33,7 +33,7 @@ export const Route = createFileRoute("/show-de-premios")({
 });
 
 const info = [
-  { icon: CalendarDays, label: "Data", value: "11 de outubro de 2026" },
+  { icon: CalendarDays, label: "Data", value: "n/a" },
   { icon: Clock, label: "Horário", value: "A partir das 14h00" },
   {
     icon: MapPin,
