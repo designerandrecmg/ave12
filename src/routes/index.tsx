@@ -900,7 +900,7 @@ function Home() {
 
   return (
     <>
-      <section className="relative isolate min-h-[92vh] overflow-hidden">
+      <section className="relative isolate flex min-h-[92vh] flex-col overflow-hidden">
         <img
           src={heroImg}
           alt="Fachada da Igreja Matriz Nossa Senhora Aparecida ao entardecer"
@@ -912,12 +912,12 @@ function Home() {
           aria-hidden
           className="absolute inset-0 bg-[linear-gradient(180deg,oklch(0.145_0_0/70%),oklch(0.145_0_0/45%),oklch(0.145_0_0/85%))]"
         />
-        <div className="container-page pointer-events-none absolute inset-x-0 top-24 z-10 flex justify-end">
+        <div className="container-page pointer-events-none relative z-10 flex justify-center pt-24 sm:absolute sm:inset-x-0 sm:top-24 sm:justify-end sm:pt-0">
           <div className="pointer-events-auto w-full max-w-[18rem]">
             <JubileeCountdown />
           </div>
         </div>
-        <div className="container-page relative flex min-h-[92vh] flex-col justify-end pt-36 pb-20">
+        <div className="container-page relative flex flex-1 flex-col justify-end pt-8 pb-12 sm:min-h-[92vh] sm:flex-none sm:pt-36 sm:pb-20">
           <Reveal>
             <span className="inline-flex items-center gap-2 rounded-full border border-[oklch(1_0_0/25%)] bg-[oklch(1_0_0/12%)] px-4 py-1.5 text-xs font-medium tracking-wide text-[oklch(1_0_0)] uppercase backdrop-blur-md">
               Portal Oficial · Jubileu de Prata
