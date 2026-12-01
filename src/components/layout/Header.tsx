@@ -84,8 +84,12 @@ export function Header() {
 
         <div className="ml-auto flex items-center gap-2 lg:ml-2">
           <Button asChild size="sm" className="hidden rounded-full sm:inline-flex">
-            <a href={parish.ticketsUrl} target="_blank" rel="noopener noreferrer">
-              Comprar cartela
+            <a
+              href={`${parish.whatsapp}?text=${encodeURIComponent("Quero comprar a camiseta do jubileu")}`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Comprar camiseta
             </a>
           </Button>
 

@@ -14,6 +14,7 @@ import appCss from "../styles.css?url";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { FaqChatWidget } from "@/components/site/FaqChatWidget";
+import { JubileeConfetti } from "@/components/site/JubileeConfetti";
 import { parish } from "@/data/site";
 
 function NotFoundComponent() {
@@ -201,6 +202,7 @@ function RootComponent() {
         {!isLinkBio && <Footer />}
       </div>
       {!isLinkBio && <FaqChatWidget />}
+      <JubileeConfetti />
     </QueryClientProvider>
   );
 }

@@ -5,6 +5,7 @@ import {
   CalendarDays,
   ChevronDown,
   Clock,
+  CloudSun,
   ExternalLink,
   Facebook,
   Instagram,
@@ -17,6 +18,15 @@ import {
   Radio,
   RefreshCw,
 } from "lucide-react";
+import {
+  Area,
+  AreaChart,
+  CartesianGrid,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 import { type CSSProperties, type ReactNode, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Reveal } from "@/components/site/Reveal";
@@ -422,6 +432,380 @@ function DailyLiturgySection() {
 type SaintOfDayState =
   { status: "loading" } | { status: "loaded"; saint: SaintOfDayInfo } | { status: "error" };
 
+type CountdownResponse = {
+  targetDate: string;
+  remainingMilliseconds: number;
+  remaining: {
+    days: number;
+    hours: number;
+    minutes: number;
+    seconds: number;
+  };
+};
+
+function JubileeCountdown() {
+  const [countdown, setCountdown] = useState<CountdownResponse["remaining"] | null>(null);
+  const [targetDate, setTargetDate] = useState("");
+
+  useEffect(() => {
+    let remainingMilliseconds = 0;
+    let localTimer: ReturnType<typeof setInterval>;
+    let apiTimer: ReturnType<typeof setInterval>;
+
+    const updateLocalCountdown = () => {
+      remainingMilliseconds = Math.max(0, remainingMilliseconds - 1000);
+      const remainingSeconds = Math.floor(remainingMilliseconds / 1000);
+      setCountdown({
+        days: Math.floor(remainingSeconds / 86400),
+        hours: Math.floor((remainingSeconds % 86400) / 3600),
+        minutes: Math.floor((remainingSeconds % 3600) / 60),
+        seconds: remainingSeconds % 60,
+      });
+    };
+
+    const fetchCountdown = async () => {
+      try {
+        const response = await fetch("/api/countdown", { cache: "no-store" });
+        if (!response.ok) throw new Error("Não foi possível carregar a contagem regressiva.");
+
+        const data = (await response.json()) as CountdownResponse;
+        remainingMilliseconds = data.remainingMilliseconds;
+        setTargetDate(data.targetDate);
+        setCountdown(data.remaining);
+      } catch {
+        setCountdown({ days: 0, hours: 0, minutes: 0, seconds: 0 });
+      }
+    };
+
+    void fetchCountdown();
+    localTimer = setInterval(updateLocalCountdown, 1000);
+    apiTimer = setInterval(() => void fetchCountdown(), 60000);
+
+    return () => {
+      clearInterval(localTimer);
+      clearInterval(apiTimer);
+    };
+  }, []);
+
+  const units = [
+    { value: countdown?.days ?? 0, label: "Dias" },
+    { value: countdown?.hours ?? 0, label: "Horas" },
+    { value: countdown?.minutes ?? 0, label: "Minutos" },
+    { value: countdown?.seconds ?? 0, label: "Segundos" },
+  ];
+
+  return (
+    <div
+      className="w-full max-w-[18rem] rounded-[1.35rem] border border-[oklch(1_0_0/22%)] bg-[oklch(1_0_0/10%)] p-2.5 shadow-[0_16px_40px_oklch(0_0_0/22%)] backdrop-blur-xl"
+      role="timer"
+      aria-live="polite"
+    >
+      <div className="mb-2 flex items-center justify-between px-0.5">
+        <span className="text-[0.58rem] font-semibold tracking-[0.14em] text-[oklch(1_0_0/72%)] uppercase">
+          Contagem regressiva
+        </span>
+        <span className="text-[0.68rem] font-medium text-[oklch(1_0_0/90%)]">
+          26 jan{targetDate ? ` ${targetDate.slice(0, 4)}` : ""}
+        </span>
+      </div>
+      <div className="grid grid-cols-4 gap-1.5">
+        {units.map((unit) => (
+          <div
+            key={unit.label}
+            className="flex min-h-16 flex-col items-center justify-center rounded-[0.85rem] border border-[oklch(1_0_0/16%)] bg-[oklch(1_0_0/10%)] px-1 shadow-[inset_0_1px_oklch(1_0_0/14%)]"
+          >
+            <strong className="text-xl font-semibold tracking-tight text-white tabular-nums sm:text-2xl">
+              {String(unit.value).padStart(2, "0")}
+            </strong>
+            <span className="mt-1 text-[0.52rem] font-medium text-[oklch(1_0_0/68%)] uppercase sm:text-[0.58rem]">
+              {unit.label}
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+type WeatherResponse = {
+  current: {
+    temperature_2m: number;
+    relative_humidity_2m: number;
+    apparent_temperature: number;
+    weather_code: number;
+  };
+  daily: {
+    time: string[];
+    weather_code: number[];
+    temperature_2m_max: number[];
+    temperature_2m_min: number[];
+    precipitation_probability_max: number[];
+    wind_speed_10m_max: number[];
+    uv_index_max: number[];
+    sunrise: string[];
+    sunset: string[];
+  };
+};
+
+type WeatherState =
+  | { status: "loading" }
+  | {
+      status: "loaded";
+      current: WeatherResponse["current"];
+      forecast: WeatherResponse["daily"];
+    }
+  | { status: "error" };
+
+function formatForecastDay(date: string): string {
+  return new Intl.DateTimeFormat("pt-BR", {
+    weekday: "short",
+    day: "2-digit",
+    month: "short",
+    timeZone: "UTC",
+  }).format(new Date(`${date}T12:00:00Z`));
+}
+
+function formatForecastTime(dateTime: string): string {
+  return dateTime.slice(11, 16);
+}
+
+function getWeatherDescription(code: number): string {
+  if (code === 0) return "Céu limpo";
+  if (code === 1) return "Predominantemente limpo";
+  if (code === 2) return "Parcialmente nublado";
+  if (code === 3) return "Nublado";
+  if (code === 45 || code === 48) return "Neblina";
+  if ([51, 53, 55, 56, 57].includes(code)) return "Garoa";
+  if ([61, 63, 65, 66, 67, 80, 81, 82].includes(code)) return "Chuva";
+  if ([71, 73, 75, 77, 85, 86].includes(code)) return "Neve";
+  if ([95, 96, 99].includes(code)) return "Tempestade";
+  return "Condição indisponível";
+}
+
+function MaringaWeather() {
+  const [state, setState] = useState<WeatherState>({ status: "loading" });
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    let isActive = true;
+
+    const loadWeather = async () => {
+      try {
+        const response = await fetch(
+          "https://api.open-meteo.com/v1/forecast?latitude=-23.4205&longitude=-51.9333&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max,uv_index_max,sunrise,sunset&forecast_days=7&timezone=America%2FSao_Paulo",
+          { signal: controller.signal },
+        );
+        if (!response.ok) throw new Error(`Open-Meteo respondeu com status ${response.status}`);
+
+        const data = (await response.json()) as WeatherResponse;
+        const forecast = data.daily;
+        if (
+          !data.current ||
+          !Number.isFinite(data.current.temperature_2m) ||
+          !Number.isFinite(data.current.apparent_temperature) ||
+          !Number.isFinite(data.current.relative_humidity_2m) ||
+          !Number.isFinite(data.current.weather_code) ||
+          !forecast ||
+          !Array.isArray(forecast.time) ||
+          forecast.time.length !== 7 ||
+          ![
+            forecast.weather_code,
+            forecast.temperature_2m_max,
+            forecast.temperature_2m_min,
+            forecast.precipitation_probability_max,
+            forecast.wind_speed_10m_max,
+            forecast.uv_index_max,
+          ].every(
+            (values) =>
+              Array.isArray(values) &&
+              values.length === forecast.time.length &&
+              values.every(Number.isFinite),
+          ) ||
+          ![forecast.sunrise, forecast.sunset].every(
+            (values) => Array.isArray(values) && values.length === forecast.time.length,
+          )
+        ) {
+          throw new Error("A resposta da previsão do tempo está em formato inválido");
+        }
+
+        if (isActive) setState({ status: "loaded", current: data.current, forecast });
+      } catch (error) {
+        if (!isActive || (error instanceof Error && error.name === "AbortError")) return;
+        console.error("Não foi possível carregar o clima de Maringá:", error);
+        setState({ status: "error" });
+      }
+    };
+
+    void loadWeather();
+    const refresh = setInterval(() => void loadWeather(), 600000);
+
+    return () => {
+      isActive = false;
+      controller.abort();
+      clearInterval(refresh);
+    };
+  }, [attempt]);
+
+  return (
+    <div
+      className="mt-2.5 w-full max-w-[24rem] rounded-[1.35rem] border border-[oklch(1_0_0/22%)] bg-[oklch(0.2_0.025_250/92%)] p-3 text-white shadow-[0_16px_40px_oklch(0_0_0/22%)] backdrop-blur-xl"
+      aria-live="polite"
+    >
+      <div className="flex items-center gap-2">
+        <CloudSun className="size-5 shrink-0 text-[oklch(1_0_0/85%)]" aria-hidden />
+        <div>
+          <p className="text-xs font-semibold">Maringá, Paraná</p>
+          {state.status === "loading" && (
+            <p className="text-[0.65rem] text-[oklch(1_0_0/68%)]">Carregando clima atual…</p>
+          )}
+          {state.status === "error" && (
+            <button
+              type="button"
+              className="text-left text-[0.65rem] text-[oklch(1_0_0/75%)] underline underline-offset-2"
+              onClick={() => setAttempt((current) => current + 1)}
+            >
+              Clima indisponível · tentar novamente
+            </button>
+          )}
+          {state.status === "loaded" && (
+            <p className="text-[0.65rem] text-[oklch(1_0_0/72%)]">
+              {getWeatherDescription(state.current.weather_code)}
+            </p>
+          )}
+        </div>
+        {state.status === "loaded" && (
+          <div className="ml-auto text-right">
+            <p className="text-2xl font-semibold leading-none tabular-nums">
+              {Math.round(state.current.temperature_2m)}°
+            </p>
+            <p className="mt-1 text-[0.58rem] text-[oklch(1_0_0/68%)]">
+              Sensação {Math.round(state.current.apparent_temperature)}°
+            </p>
+          </div>
+        )}
+      </div>
+      {state.status === "loaded" && (
+        <p className="mt-2 border-t border-[oklch(1_0_0/14%)] pt-2 text-[0.62rem] text-[oklch(1_0_0/72%)]">
+          Umidade {state.current.relative_humidity_2m}%
+        </p>
+      )}
+      {state.status === "loaded" && (
+        <details className="mt-3 border-t border-[oklch(1_0_0/14%)] pt-2">
+          <summary className="cursor-pointer list-none text-xs font-medium text-white/90 marker:content-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70">
+            Ver previsão dos próximos 7 dias
+          </summary>
+          <div className="mt-3">
+            <div className="mb-1 flex flex-wrap items-center justify-between gap-2 text-[0.62rem] text-white/80">
+              <span>Temperaturas (°C)</span>
+              <span className="flex gap-2">
+                <span className="text-amber-200">● Máx.</span>
+                <span className="text-sky-200">● Mín.</span>
+              </span>
+            </div>
+            <div className="h-40 w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart
+                  data={state.forecast.time.map((date, index) => ({
+                    day: formatForecastDay(date),
+                    max: state.forecast.temperature_2m_max[index],
+                    min: state.forecast.temperature_2m_min[index],
+                  }))}
+                  margin={{ top: 8, right: 4, left: -24, bottom: 0 }}
+                >
+                  <CartesianGrid stroke="rgba(255,255,255,0.14)" strokeDasharray="3 3" />
+                  <XAxis
+                    dataKey="day"
+                    tick={{ fill: "rgba(255,255,255,0.72)", fontSize: 9 }}
+                    tickLine={false}
+                    axisLine={false}
+                  />
+                  <YAxis
+                    tick={{ fill: "rgba(255,255,255,0.62)", fontSize: 9 }}
+                    tickLine={false}
+                    axisLine={false}
+                    unit="°"
+                  />
+                  <Tooltip
+                    contentStyle={{
+                      background: "rgba(24, 34, 45, 0.94)",
+                      border: "1px solid rgba(255,255,255,0.18)",
+                      borderRadius: "12px",
+                      color: "#fff",
+                      fontSize: "11px",
+                    }}
+                    formatter={(value, name) => [
+                      `${value}°C`,
+                      name === "max" ? "Máxima" : "Mínima",
+                    ]}
+                  />
+                  <Area
+                    type="monotone"
+                    dataKey="max"
+                    name="max"
+                    stroke="#fbbf24"
+                    fill="#fbbf24"
+                    fillOpacity={0.14}
+                    strokeWidth={2}
+                  />
+                  <Area
+                    type="monotone"
+                    dataKey="min"
+                    name="min"
+                    stroke="#7dd3fc"
+                    fill="#7dd3fc"
+                    fillOpacity={0.1}
+                    strokeWidth={2}
+                  />
+                </AreaChart>
+              </ResponsiveContainer>
+            </div>
+            <div className="mt-2 divide-y divide-white/10">
+              {state.forecast.time.map((date, index) => (
+                <div
+                  key={date}
+                  className="grid grid-cols-[1.1fr_1.2fr_0.8fr] items-center gap-2 py-2 text-[0.65rem]"
+                >
+                  <div>
+                    <p className="font-medium capitalize">{formatForecastDay(date)}</p>
+                    <p className="text-[0.58rem] text-white/65">
+                      {getWeatherDescription(state.forecast.weather_code[index])}
+                    </p>
+                  </div>
+                  <p className="text-center text-white/80">
+                    {Math.round(state.forecast.temperature_2m_min[index])}° /{" "}
+                    <span className="font-semibold text-white">
+                      {Math.round(state.forecast.temperature_2m_max[index])}°
+                    </span>
+                  </p>
+                  <p className="text-right text-sky-100">
+                    Chuva {state.forecast.precipitation_probability_max[index]}%
+                  </p>
+                </div>
+              ))}
+            </div>
+            <div className="mt-2 grid grid-cols-2 gap-2 text-[0.6rem] text-white/75">
+              <p>
+                Nascer do sol: {formatForecastTime(state.forecast.sunrise[0])}
+              </p>
+              <p>
+                Pôr do sol: {formatForecastTime(state.forecast.sunset[0])}
+              </p>
+              <p>
+                Vento máx.: {Math.round(state.forecast.wind_speed_10m_max[0])} km/h
+              </p>
+              <p>Índice UV máx.: {Math.round(state.forecast.uv_index_max[0])}</p>
+            </div>
+            <p className="mt-2 text-[0.55rem] text-white/50">
+              Previsão sujeita a alterações. Fonte: Open-Meteo.
+            </p>
+          </div>
+        </details>
+      )}
+    </div>
+  );
+}
+
 function SaintOfDaySection() {
   const [state, setState] = useState<SaintOfDayState>({ status: "loading" });
   const [attempt, setAttempt] = useState(0);
@@ -528,6 +912,11 @@ function Home() {
           aria-hidden
           className="absolute inset-0 bg-[linear-gradient(180deg,oklch(0.145_0_0/70%),oklch(0.145_0_0/45%),oklch(0.145_0_0/85%))]"
         />
+        <div className="container-page pointer-events-none absolute inset-x-0 top-24 z-10 flex justify-end">
+          <div className="pointer-events-auto w-full max-w-[18rem]">
+            <JubileeCountdown />
+          </div>
+        </div>
         <div className="container-page relative flex min-h-[92vh] flex-col justify-end pt-36 pb-20">
           <Reveal>
             <span className="inline-flex items-center gap-2 rounded-full border border-[oklch(1_0_0/25%)] bg-[oklch(1_0_0/12%)] px-4 py-1.5 text-xs font-medium tracking-wide text-[oklch(1_0_0)] uppercase backdrop-blur-md">
@@ -591,7 +980,7 @@ function Home() {
           {quickCardGroups.map((group) => (
             <div key={group.title} className="mt-8 first:mt-10">
               <h3 className="text-sm font-semibold text-muted-foreground">{group.title}</h3>
-              <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="mt-4 grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {group.cards.map((card, i) => {
                   const content = (
                     <>
@@ -607,7 +996,7 @@ function Home() {
                   return (
                     <Reveal key={card.title} delay={i * 0.05}>
                       {card.to ? (
-                        <Link to={card.to} className="surface-card block h-full p-6">
+                        <Link to={card.to} className="surface-card block p-6">
                           {content}
                         </Link>
                       ) : (
@@ -615,7 +1004,7 @@ function Home() {
                           href={card.href}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="surface-card block h-full p-6"
+                          className="surface-card block p-6"
                         >
                           {content}
                         </a>
@@ -623,6 +1012,9 @@ function Home() {
                     </Reveal>
                   );
                 })}
+                {group.cards.some((card) => card.title === "Localização") && (
+                  <MaringaWeather />
+                )}
               </div>
             </div>
           ))}
