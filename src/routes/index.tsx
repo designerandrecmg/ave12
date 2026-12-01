@@ -502,7 +502,7 @@ function JubileeCountdown() {
     >
       <div className="mb-2 flex items-center justify-between px-0.5">
         <span className="text-[0.58rem] font-semibold tracking-[0.14em] text-[oklch(1_0_0/72%)] uppercase">
-          Contagem regressiva
+          Jubileu de Prata
         </span>
         <span className="text-[0.68rem] font-medium text-[oklch(1_0_0/90%)]">
           26 jan{targetDate ? ` ${targetDate.slice(0, 4)}` : ""}
