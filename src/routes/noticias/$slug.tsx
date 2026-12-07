@@ -1,9 +1,9 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ArrowLeft, Share2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { NewsImage } from "@/components/site/NewsImage";
 import { fetchNews, fetchNewsBySlug } from "@/lib/content";
 import { formatDate, type NewsPost } from "@/data/site";
-import { getNewsImage } from "@/lib/news-image";
 
 export const Route = createFileRoute("/noticias/$slug")({
   loader: async ({ params }) => {
@@ -75,8 +75,8 @@ function Post() {
           {post.author} · {formatDate(post.date)}
         </p>
 
-        <img
-          src={getNewsImage(post)}
+        <NewsImage
+          post={post}
           alt={post.title}
           width={1600}
           height={1000}
@@ -106,8 +106,8 @@ function Post() {
               params={{ slug: item.slug }}
               className="surface-card block h-full p-6"
             >
-              <img
-                src={getNewsImage(item)}
+              <NewsImage
+                post={item}
                 alt=""
                 loading="lazy"
                 className="mb-4 block h-auto w-full rounded-2xl"

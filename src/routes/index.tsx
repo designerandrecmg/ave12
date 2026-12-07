@@ -31,9 +31,9 @@ import { type CSSProperties, type ReactNode, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Reveal } from "@/components/site/Reveal";
 import { SectionTitle } from "@/components/site/Section";
+import { NewsImage } from "@/components/site/NewsImage";
 import { parish, formatDate, type NewsPost } from "@/data/site";
 import { fetchNews, fetchSaintOfDay, fetchSchedules, type SaintOfDayInfo } from "@/lib/content";
-import { getNewsImage } from "@/lib/news-image";
 import heroImg from "@/assets/hero-igreja.jpeg";
 import interiorImg from "@/assets/interior-igreja.jpeg";
 import comunidadeImg from "@/assets/comunidade.jpg";
@@ -529,10 +529,17 @@ function JubileeCountdown() {
 
 type WeatherResponse = {
   current: {
+    time: string;
     temperature_2m: number;
     relative_humidity_2m: number;
     apparent_temperature: number;
     weather_code: number;
+    precipitation: number;
+    cloud_cover: number;
+    wind_speed_10m: number;
+    wind_gusts_10m: number;
+    wind_direction_10m: number;
+    surface_pressure: number;
   };
   daily: {
     time: string[];
@@ -540,7 +547,9 @@ type WeatherResponse = {
     temperature_2m_max: number[];
     temperature_2m_min: number[];
     precipitation_probability_max: number[];
+    precipitation_sum: number[];
     wind_speed_10m_max: number[];
+    wind_direction_10m_dominant: number[];
     uv_index_max: number[];
     sunrise: string[];
     sunset: string[];
@@ -554,7 +563,7 @@ type WeatherState =
       current: WeatherResponse["current"];
       forecast: WeatherResponse["daily"];
     }
-  | { status: "error" };
+  | { status: "error"; message: string };
 
 function formatForecastDay(date: string): string {
   return new Intl.DateTimeFormat("pt-BR", {
@@ -566,7 +575,7 @@ function formatForecastDay(date: string): string {
 }
 
 function formatForecastTime(dateTime: string): string {
-  return dateTime.slice(11, 16);
+  return dateTime.includes("T") ? dateTime.slice(11, 16) : dateTime.slice(0, 5);
 }
 
 function getWeatherDescription(code: number): string {
@@ -592,29 +601,50 @@ function MaringaWeather() {
 
     const loadWeather = async () => {
       try {
-        const response = await fetch(
-          "https://api.open-meteo.com/v1/forecast?latitude=-23.4205&longitude=-51.9333&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max,uv_index_max,sunrise,sunset&forecast_days=7&timezone=America%2FSao_Paulo",
-          { signal: controller.signal },
-        );
-        if (!response.ok) throw new Error(`Open-Meteo respondeu com status ${response.status}`);
+        const params = new URLSearchParams({
+          latitude: "-23.4205",
+          longitude: "-51.9333",
+          current:
+            "temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,cloud_cover,wind_speed_10m,wind_gusts_10m,wind_direction_10m,surface_pressure",
+          daily:
+            "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,wind_speed_10m_max,wind_direction_10m_dominant,uv_index_max,sunrise,sunset",
+          forecast_days: "15",
+          timezone: "America/Sao_Paulo",
+        });
+        const response = await fetch(`https://api.open-meteo.com/v1/forecast?${params}`, {
+          signal: controller.signal,
+        });
+        if (!response.ok) {
+          throw new Error(`Open-Meteo respondeu com status ${response.status}.`);
+        }
 
         const data = (await response.json()) as WeatherResponse;
         const forecast = data.daily;
         if (
           !data.current ||
-          !Number.isFinite(data.current.temperature_2m) ||
-          !Number.isFinite(data.current.apparent_temperature) ||
-          !Number.isFinite(data.current.relative_humidity_2m) ||
-          !Number.isFinite(data.current.weather_code) ||
+          ![
+            data.current.temperature_2m,
+            data.current.relative_humidity_2m,
+            data.current.apparent_temperature,
+            data.current.precipitation,
+            data.current.weather_code,
+            data.current.cloud_cover,
+            data.current.wind_speed_10m,
+            data.current.wind_gusts_10m,
+            data.current.wind_direction_10m,
+            data.current.surface_pressure,
+          ].every(Number.isFinite) ||
           !forecast ||
           !Array.isArray(forecast.time) ||
-          forecast.time.length !== 7 ||
+          forecast.time.length !== 15 ||
           ![
             forecast.weather_code,
             forecast.temperature_2m_max,
             forecast.temperature_2m_min,
             forecast.precipitation_probability_max,
+            forecast.precipitation_sum,
             forecast.wind_speed_10m_max,
+            forecast.wind_direction_10m_dominant,
             forecast.uv_index_max,
           ].every(
             (values) =>
@@ -626,14 +656,18 @@ function MaringaWeather() {
             (values) => Array.isArray(values) && values.length === forecast.time.length,
           )
         ) {
-          throw new Error("A resposta da previsão do tempo está em formato inválido");
+          throw new Error("A resposta da previsão do tempo está em formato inválido.");
         }
 
         if (isActive) setState({ status: "loaded", current: data.current, forecast });
       } catch (error) {
         if (!isActive || (error instanceof Error && error.name === "AbortError")) return;
         console.error("Não foi possível carregar o clima de Maringá:", error);
-        setState({ status: "error" });
+        setState({
+          status: "error",
+          message:
+            error instanceof Error ? error.message : "Não foi possível carregar a previsão.",
+        });
       }
     };
 
@@ -665,7 +699,7 @@ function MaringaWeather() {
               className="text-left text-[0.65rem] text-[oklch(1_0_0/75%)] underline underline-offset-2"
               onClick={() => setAttempt((current) => current + 1)}
             >
-              Clima indisponível · tentar novamente
+              Clima indisponível: {state.message} · tentar novamente
             </button>
           )}
           {state.status === "loaded" && (
@@ -686,14 +720,23 @@ function MaringaWeather() {
         )}
       </div>
       {state.status === "loaded" && (
-        <p className="mt-2 border-t border-[oklch(1_0_0/14%)] pt-2 text-[0.62rem] text-[oklch(1_0_0/72%)]">
-          Umidade {state.current.relative_humidity_2m}%
-        </p>
+        <div className="mt-2 grid grid-cols-2 gap-1 border-t border-[oklch(1_0_0/14%)] pt-2 text-[0.62rem] text-[oklch(1_0_0/72%)]">
+          <p className="col-span-2">
+            Atualizado em {state.current.time.replace("T", " ").slice(0, 16)}
+          </p>
+          <p>Umidade {state.current.relative_humidity_2m}%</p>
+          <p>Chuva atual {state.current.precipitation} mm</p>
+          <p>Vento {Math.round(state.current.wind_speed_10m)} km/h</p>
+          <p>Rajadas {Math.round(state.current.wind_gusts_10m)} km/h</p>
+          <p>Direção do vento {state.current.wind_direction_10m}°</p>
+          <p>Nuvens {state.current.cloud_cover}%</p>
+          <p>Pressão {Math.round(state.current.surface_pressure)} hPa</p>
+        </div>
       )}
       {state.status === "loaded" && (
         <details className="mt-3 border-t border-[oklch(1_0_0/14%)] pt-2">
           <summary className="cursor-pointer list-none text-xs font-medium text-white/90 marker:content-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70">
-            Ver previsão dos próximos 7 dias
+            Ver previsão dos próximos {state.forecast.time.length} dias
           </summary>
           <div className="mt-3">
             <div className="mb-1 flex flex-wrap items-center justify-between gap-2 text-[0.62rem] text-white/80">
@@ -764,7 +807,7 @@ function MaringaWeather() {
               {state.forecast.time.map((date, index) => (
                 <div
                   key={date}
-                  className="grid grid-cols-[1.1fr_1.2fr_0.8fr] items-center gap-2 py-2 text-[0.65rem]"
+                  className="grid grid-cols-[1.1fr_1fr_0.9fr] items-center gap-2 py-2 text-[0.65rem]"
                 >
                   <div>
                     <p className="font-medium capitalize">{formatForecastDay(date)}</p>
@@ -779,25 +822,34 @@ function MaringaWeather() {
                     </span>
                   </p>
                   <p className="text-right text-sky-100">
-                    Chuva {state.forecast.precipitation_probability_max[index]}%
+                    Chuva {state.forecast.precipitation_probability_max[index]}% ·{" "}
+                    {state.forecast.precipitation_sum[index]} mm
                   </p>
+                  <div className="col-span-3 mt-1 grid grid-cols-2 gap-x-2 gap-y-1 text-[0.58rem] text-white/65">
+                    <p>
+                      Vento máx. {Math.round(state.forecast.wind_speed_10m_max[index])} km/h ·{" "}
+                      direção {state.forecast.wind_direction_10m_dominant[index]}°
+                    </p>
+                    <p>Índice UV máx. {state.forecast.uv_index_max[index]}</p>
+                  </div>
                 </div>
               ))}
             </div>
             <div className="mt-2 grid grid-cols-2 gap-2 text-[0.6rem] text-white/75">
-              <p>
-                Nascer do sol: {formatForecastTime(state.forecast.sunrise[0])}
-              </p>
-              <p>
-                Pôr do sol: {formatForecastTime(state.forecast.sunset[0])}
-              </p>
-              <p>
-                Vento máx.: {Math.round(state.forecast.wind_speed_10m_max[0])} km/h
-              </p>
-              <p>Índice UV máx.: {Math.round(state.forecast.uv_index_max[0])}</p>
+              <p>Nascer do sol: {formatForecastTime(state.forecast.sunrise[0])}</p>
+              <p>Pôr do sol: {formatForecastTime(state.forecast.sunset[0])}</p>
             </div>
             <p className="mt-2 text-[0.55rem] text-white/50">
-              Previsão sujeita a alterações. Fonte: Open-Meteo.
+              Previsão sujeita a alterações. Fonte:{" "}
+              <a
+                href="https://open-meteo.com/"
+                target="_blank"
+                rel="noreferrer"
+                className="underline underline-offset-2"
+              >
+                Open-Meteo (gratuito)
+              </a>
+              .
             </p>
           </div>
         </details>
@@ -1060,8 +1112,8 @@ function Home() {
                   params={{ slug: post.slug }}
                   className="surface-card group block h-full overflow-hidden"
                 >
-                  <img
-                    src={getNewsImage(post)}
+                  <NewsImage
+                    post={post}
                     alt={post.title}
                     loading="lazy"
                     width={1600}

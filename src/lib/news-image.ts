@@ -9,6 +9,10 @@ const defaultCovers: Record<NewsPost["cover"], string> = {
   comunidade: comunidadeImg,
 };
 
+export function getDefaultNewsImage(post: Pick<NewsPost, "cover">): string {
+  return defaultCovers[post.cover] ?? heroImg;
+}
+
 export function getNewsImage(post: Pick<NewsPost, "cover" | "coverUrl">): string {
-  return post.coverUrl || defaultCovers[post.cover];
+  return post.coverUrl?.trim() || getDefaultNewsImage(post);
 }

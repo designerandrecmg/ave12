@@ -2,9 +2,9 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { PageHero } from "@/components/site/Section";
 import { Reveal } from "@/components/site/Reveal";
+import { NewsImage } from "@/components/site/NewsImage";
 import { formatDate, type NewsPost } from "@/data/site";
 import { fetchNews } from "@/lib/content";
-import { getNewsImage } from "@/lib/news-image";
 
 export const Route = createFileRoute("/noticias/")({
   loader: async () => ({ news: await fetchNews() }),
@@ -67,8 +67,8 @@ function Noticias() {
                   params={{ slug: post.slug }}
                   className="surface-card group block h-full overflow-hidden"
                 >
-                  <img
-                    src={getNewsImage(post)}
+                  <NewsImage
+                    post={post}
                     alt={post.title}
                     loading="lazy"
                     width={1600}

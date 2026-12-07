@@ -30,6 +30,8 @@ npm run dev
 
 O projeto ficará disponível em http://localhost:3000 (ou na porta informada pelo Vite).
 
+O widget de clima usa a API gratuita do [Open-Meteo](https://open-meteo.com/) para Maringá, sem exigir chave de API.
+
 ## Scripts disponíveis
 
 ```bash
@@ -56,7 +58,7 @@ npm run format   # formata o código com Prettier
 
 ## Notícias no Neon
 
-As notícias são lidas da tabela `news`. Para cada notícia, `category` define o tema, `body` contém os parágrafos em formato JSON e `cover_url` pode guardar a URL pública da imagem. As imagens devem estar hospedadas em um serviço acessível publicamente; o Neon armazena a URL, não o arquivo da imagem. Sem `cover_url`, o site usa uma das imagens padrão definidas em `cover` (`igreja`, `interior` ou `comunidade`). Não execute `npm run db:seed` para atualizar notícias em um banco com conteúdo próprio: o script recria os dados de exemplo.
+As notícias são lidas da tabela `news`. Para cada notícia, `category` define o tema, `body` contém os parágrafos em formato JSON e `cover_url` guarda a URL direta e pública da imagem. As imagens devem estar hospedadas em um serviço acessível publicamente; o Neon armazena a URL, não o arquivo da imagem. Sem `cover_url`, o site usa uma das imagens padrão definidas em `cover` (`igreja`, `interior` ou `comunidade`). Se a URL do banco não carregar, a página informa o problema em vez de trocar silenciosamente pela capa padrão. Não execute `npm run db:seed` para atualizar notícias em um banco com conteúdo próprio: o script recria os dados de exemplo.
 
 Antes de usar `cover_url` em um banco existente, execute uma vez o SQL em `database/migrations/001-news-cover-url.sql` no Neon SQL Editor. Para adicionar uma notícia, use o Neon SQL Editor:
 
@@ -98,7 +100,7 @@ Substitua os valores de exemplo e insira uma linha para cada atividade. Não exe
 
 1. Envie o projeto para um repositório Git e importe esse repositório na Vercel.
 2. Deixe o framework ser detectado como **TanStack Start**. Não configure um diretório de saída estático; o plugin Nitro gera o formato de deploy do servidor.
-3. Em **Settings → Environment Variables**, configure `DATABASE_URL` com a conexão do Neon (depois de trocar a credencial que foi compartilhada) para Production, Preview e Development. Não use o prefixo `VITE_` para segredos.
+3. Em **Settings → Environment Variables**, configure `DATABASE_URL` com a conexão do Neon (depois de trocar a credencial que foi compartilhada). O clima do Open-Meteo não exige variável secreta.
 4. Faça o deploy. Depois de alterar uma variável, faça um novo redeploy para ela valer.
 
 O projeto registra o plugin Nitro em `vite.config.ts`; ele é necessário para a Vercel gerar as funções do servidor e atender rotas como `/noticias/slug`. Não rode `npm run db:seed` no deploy, pois ele substitui o conteúdo pelas notícias de exemplo.
