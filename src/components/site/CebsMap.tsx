@@ -99,7 +99,10 @@ export function CebsMap() {
           throw new Error("The CEBs KML file contains no map features");
         }
 
-        map = L.map(container, { scrollWheelZoom: false });
+        map = L.map(container, {
+          dragging: !L.Browser.mobile,
+          scrollWheelZoom: false,
+        });
         L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
           attribution:
             '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',

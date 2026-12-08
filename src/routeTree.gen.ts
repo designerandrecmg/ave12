@@ -27,6 +27,7 @@ import { Route as ShowDePremiosRouteImport } from './routes/show-de-premios'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as ApiCatequeseRouteImport } from './routes/api.catequese'
 import { Route as ApiCountdownRouteImport } from './routes/api.countdown'
+import { Route as ApiSundayLiturgyRouteImport } from './routes/api.sunday-liturgy'
 import { Route as NoticiasIndexRouteImport } from './routes/noticias/index'
 import { Route as NoticiasSlugRouteImport } from './routes/noticias/$slug'
 
@@ -121,6 +122,11 @@ const ApiCountdownRoute = ApiCountdownRouteImport.update({
   path: '/api/countdown',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiSundayLiturgyRoute = ApiSundayLiturgyRouteImport.update({
+  id: '/api/sunday-liturgy',
+  path: '/api/sunday-liturgy',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const NoticiasIndexRoute = NoticiasIndexRouteImport.update({
   id: '/noticias/',
   path: '/noticias/',
@@ -151,6 +157,7 @@ export interface FileRoutesByFullPath {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/api/catequese': typeof ApiCatequeseRoute
   '/api/countdown': typeof ApiCountdownRoute
+  '/api/sunday-liturgy': typeof ApiSundayLiturgyRoute
   '/noticias/$slug': typeof NoticiasSlugRoute
   '/noticias/': typeof NoticiasIndexRoute
 }
@@ -173,6 +180,7 @@ export interface FileRoutesByTo {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/api/catequese': typeof ApiCatequeseRoute
   '/api/countdown': typeof ApiCountdownRoute
+  '/api/sunday-liturgy': typeof ApiSundayLiturgyRoute
   '/noticias/$slug': typeof NoticiasSlugRoute
   '/noticias': typeof NoticiasIndexRoute
 }
@@ -196,6 +204,7 @@ export interface FileRoutesById {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/api/catequese': typeof ApiCatequeseRoute
   '/api/countdown': typeof ApiCountdownRoute
+  '/api/sunday-liturgy': typeof ApiSundayLiturgyRoute
   '/noticias/$slug': typeof NoticiasSlugRoute
   '/noticias/': typeof NoticiasIndexRoute
 }
@@ -220,6 +229,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/api/catequese'
     | '/api/countdown'
+    | '/api/sunday-liturgy'
     | '/noticias/$slug'
     | '/noticias/'
   fileRoutesByTo: FileRoutesByTo
@@ -242,6 +252,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/api/catequese'
     | '/api/countdown'
+    | '/api/sunday-liturgy'
     | '/noticias/$slug'
     | '/noticias'
   id:
@@ -264,6 +275,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/api/catequese'
     | '/api/countdown'
+    | '/api/sunday-liturgy'
     | '/noticias/$slug'
     | '/noticias/'
   fileRoutesById: FileRoutesById
@@ -287,6 +299,7 @@ export interface RootRouteChildren {
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   ApiCatequeseRoute: typeof ApiCatequeseRoute
   ApiCountdownRoute: typeof ApiCountdownRoute
+  ApiSundayLiturgyRoute: typeof ApiSundayLiturgyRoute
   NoticiasSlugRoute: typeof NoticiasSlugRoute
   NoticiasIndexRoute: typeof NoticiasIndexRoute
 }
@@ -419,6 +432,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiCountdownRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/sunday-liturgy': {
+      id: '/api/sunday-liturgy'
+      path: '/api/sunday-liturgy'
+      fullPath: '/api/sunday-liturgy'
+      preLoaderRoute: typeof ApiSundayLiturgyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/noticias/': {
       id: '/noticias/'
       path: '/noticias'
@@ -455,6 +475,7 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   ApiCatequeseRoute: ApiCatequeseRoute,
   ApiCountdownRoute: ApiCountdownRoute,
+  ApiSundayLiturgyRoute: ApiSundayLiturgyRoute,
   NoticiasSlugRoute: NoticiasSlugRoute,
   NoticiasIndexRoute: NoticiasIndexRoute,
 }

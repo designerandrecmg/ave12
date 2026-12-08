@@ -1,0 +1,141 @@
+import { useEffect, useState } from "react";
+
+type CountdownResponse = {
+  targetDate: string;
+  remainingMilliseconds: number;
+  remaining: {
+    days: number;
+    hours: number;
+    minutes: number;
+    seconds: number;
+  };
+};
+
+type JubileeCountdownProps = {
+  variant?: "home" | "popup";
+};
+
+export function JubileeCountdown({ variant = "home" }: JubileeCountdownProps) {
+  const [countdown, setCountdown] = useState<CountdownResponse["remaining"] | null>(null);
+  const [targetDate, setTargetDate] = useState("2027-01-26");
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let remainingMilliseconds = 0;
+    let active = true;
+
+    const updateLocalCountdown = () => {
+      remainingMilliseconds = Math.max(0, remainingMilliseconds - 1000);
+      const remainingSeconds = Math.floor(remainingMilliseconds / 1000);
+      setCountdown({
+        days: Math.floor(remainingSeconds / 86400),
+        hours: Math.floor((remainingSeconds % 86400) / 3600),
+        minutes: Math.floor((remainingSeconds % 3600) / 60),
+        seconds: remainingSeconds % 60,
+      });
+    };
+
+    const fetchCountdown = async () => {
+      try {
+        const response = await fetch("/api/countdown", { cache: "no-store" });
+        if (!response.ok) throw new Error("Não foi possível carregar a contagem regressiva.");
+
+        const data = (await response.json()) as CountdownResponse;
+        if (!active) return;
+        remainingMilliseconds = data.remainingMilliseconds;
+        setTargetDate(data.targetDate);
+        setCountdown(data.remaining);
+        setError(null);
+      } catch (error) {
+        if (!active) return;
+        console.error("Não foi possível carregar a contagem regressiva do Jubileu.", error);
+        setError("Não foi possível carregar a contagem regressiva.");
+      }
+    };
+
+    void fetchCountdown();
+    const localTimer = setInterval(updateLocalCountdown, 1000);
+    const apiTimer = setInterval(() => void fetchCountdown(), 60000);
+
+    return () => {
+      active = false;
+      clearInterval(localTimer);
+      clearInterval(apiTimer);
+    };
+  }, []);
+
+  const units = [
+    { value: countdown?.days ?? 0, label: "Dias" },
+    { value: countdown?.hours ?? 0, label: "Horas" },
+    { value: countdown?.minutes ?? 0, label: "Minutos" },
+    { value: countdown?.seconds ?? 0, label: "Segundos" },
+  ];
+
+  if (error) {
+    return (
+      <p className={variant === "popup" ? "text-center text-sm text-white" : "text-sm"}>{error}</p>
+    );
+  }
+
+  if (variant === "popup") {
+    return (
+      <div
+        className="w-full rounded-[1.35rem] border border-white/45 bg-white/10 p-5 shadow-[0_16px_40px_rgb(0_0_0/20%)] backdrop-blur-xl backdrop-saturate-150 sm:p-6"
+        role="timer"
+      >
+        <div className="mb-3 flex items-center justify-between gap-2">
+          <span className="text-xs font-bold tracking-wide text-white uppercase">
+            Jubileu de Prata
+          </span>
+          <span className="text-xs font-semibold text-white">26 jan {targetDate.slice(0, 4)}</span>
+        </div>
+        <div className="grid grid-cols-4 gap-2">
+          {units.map((unit) => (
+            <div
+              key={unit.label}
+              className="flex min-h-24 flex-col items-center justify-center rounded-xl border border-white/40 bg-white/15 px-1 text-white shadow-[inset_0_1px_rgb(255_255_255/25%)] backdrop-blur-lg backdrop-saturate-150"
+            >
+              <strong className="text-3xl font-semibold tracking-tight tabular-nums sm:text-4xl">
+                {String(unit.value).padStart(2, "0")}
+              </strong>
+              <span className="mt-1 text-[0.65rem] font-semibold uppercase sm:text-sm">
+                {unit.label}
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div
+      className="w-full max-w-[18rem] rounded-[1.35rem] border border-[oklch(1_0_0/22%)] bg-[oklch(1_0_0/10%)] p-2.5 shadow-[0_16px_40px_oklch(0_0_0/22%)] backdrop-blur-xl"
+      role="timer"
+    >
+      <div className="mb-2 flex items-center justify-between px-0.5">
+        <span className="text-[0.58rem] font-semibold tracking-[0.14em] text-[oklch(1_0_0/72%)] uppercase">
+          Jubileu de Prata
+        </span>
+        <span className="text-[0.68rem] font-medium text-[oklch(1_0_0/90%)]">
+          26 jan{targetDate ? ` ${targetDate.slice(0, 4)}` : ""}
+        </span>
+      </div>
+      <div className="grid grid-cols-4 gap-1.5">
+        {units.map((unit) => (
+          <div
+            key={unit.label}
+            className="flex min-h-16 flex-col items-center justify-center rounded-[0.85rem] border border-[oklch(1_0_0/16%)] bg-[oklch(1_0_0/10%)] px-1 shadow-[inset_0_1px_oklch(1_0_0/14%)]"
+          >
+            <strong className="text-xl font-semibold tracking-tight text-white tabular-nums sm:text-2xl">
+              {String(unit.value).padStart(2, "0")}
+            </strong>
+            <span className="mt-1 text-[0.52rem] font-medium text-[oklch(1_0_0/68%)] uppercase sm:text-[0.58rem]">
+              {unit.label}
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}

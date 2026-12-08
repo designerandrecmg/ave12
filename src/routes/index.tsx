@@ -32,6 +32,7 @@ import { Button } from "@/components/ui/button";
 import { Reveal } from "@/components/site/Reveal";
 import { SectionTitle } from "@/components/site/Section";
 import { NewsImage } from "@/components/site/NewsImage";
+import { JubileeCountdown } from "@/components/site/JubileeCountdown";
 import { parish, formatDate, type NewsPost } from "@/data/site";
 import { fetchNews, fetchSaintOfDay, fetchSchedules, type SaintOfDayInfo } from "@/lib/content";
 import heroImg from "@/assets/hero-igreja.jpeg";
@@ -277,6 +278,56 @@ function parseDailyLiturgy(value: unknown): DailyLiturgy | null {
   };
 }
 
+function parseArchivedSundayLiturgy(value: unknown): DailyLiturgy | null {
+  if (!isRecord(value) || typeof value.date !== "string" || typeof value.html !== "string") {
+    return null;
+  }
+
+  const document = new DOMParser().parseFromString(value.html, "text/html");
+  const celebration = document.querySelector(".entry-title")?.textContent?.trim();
+  const color = document
+    .querySelector(".cor-liturgica")
+    ?.textContent?.replace(/^Cor Litúrgica:\s*/i, "")
+    .trim();
+
+  if (!celebration || !color) return null;
+
+  const date = new Date(`${value.date}T00:00:00Z`);
+  const formattedDate = new Intl.DateTimeFormat("pt-BR", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(date);
+  const readings = Array.from(document.querySelectorAll("#leituraTab a")).flatMap((tab) => {
+    const paneId = tab.getAttribute("href")?.slice(1);
+    const pane = paneId ? document.getElementById(paneId) : null;
+    const label = tab.querySelector(".tipo-titulo")?.textContent?.trim();
+    const reference = tab.querySelector(".referencia")?.textContent?.trim();
+
+    if (!pane || !label) return [];
+
+    const text = Array.from(pane.querySelectorAll("p"))
+      .map((paragraph) => paragraph.textContent?.trim())
+      .filter((paragraph): paragraph is string => Boolean(paragraph))
+      .join("\n");
+
+    return text ? [{ label, entries: [{ reference, text }] }] : [];
+  });
+
+  if (readings.length === 0) return null;
+
+  return {
+    date: formattedDate,
+    celebration,
+    liturgicalSeason: getLiturgicalSeason(celebration),
+    liturgicalColor: color,
+    readings,
+    prayers: [],
+    antiphons: [],
+  };
+}
+
 function DailyLiturgySection() {
   const [state, setState] = useState<DailyLiturgyState>({ status: "loading" });
   const [attempt, setAttempt] = useState(0);
@@ -287,18 +338,55 @@ function DailyLiturgySection() {
     const timeout = window.setTimeout(() => controller.abort(), 12000);
     setState({ status: "loading" });
 
-    fetch("https://liturgia.up.railway.app/v2/", { signal: controller.signal })
-      .then(async (response) => {
+    const loadLiturgy = async () => {
+      const now = new Date();
+      const saoPauloWeekday = new Intl.DateTimeFormat("en-US", {
+        weekday: "long",
+        timeZone: "America/Sao_Paulo",
+      }).format(now);
+      let response: Response;
+      let liturgy: DailyLiturgy | null;
+
+      if (saoPauloWeekday === "Saturday") {
+        const dateParts = new Intl.DateTimeFormat("en-US", {
+          timeZone: "America/Sao_Paulo",
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+        }).formatToParts(now);
+        const parts = Object.fromEntries(
+          dateParts
+            .filter((part) => part.type !== "literal")
+            .map((part) => [part.type, Number(part.value)]),
+        );
+        const nextDay = new Date(Date.UTC(parts.year, parts.month - 1, parts.day + 1));
+        const sundayDate = nextDay.toISOString().slice(0, 10);
+
+        response = await fetch(`/api/sunday-liturgy?date=${sundayDate}`, {
+          signal: controller.signal,
+        });
+        if (!response.ok) {
+          throw new Error(`Liturgia de domingo respondeu com status ${response.status}`);
+        }
+        liturgy = parseArchivedSundayLiturgy(await response.json());
+        if (!liturgy) throw new Error("A resposta da liturgia de domingo está em formato inválido");
+      } else {
+        response = await fetch("https://liturgia.up.railway.app/v2/", {
+          signal: controller.signal,
+        });
         if (!response.ok) throw new Error(`Liturgia API respondeu com status ${response.status}`);
-        const liturgy = parseDailyLiturgy(await response.json());
+        liturgy = parseDailyLiturgy(await response.json());
         if (!liturgy) throw new Error("A resposta da Liturgia API está em formato inválido");
-        setState({ status: "loaded", liturgy });
-      })
-      .catch((error: unknown) => {
-        if (!isActive) return;
-        console.error("Não foi possível carregar a liturgia diária:", error);
-        setState({ status: "error" });
-      });
+      }
+
+      if (isActive) setState({ status: "loaded", liturgy });
+    };
+
+    void loadLiturgy().catch((error: unknown) => {
+      if (!isActive) return;
+      console.error("Não foi possível carregar a liturgia diária:", error);
+      setState({ status: "error" });
+    });
 
     return () => {
       isActive = false;
@@ -431,101 +519,6 @@ function DailyLiturgySection() {
 
 type SaintOfDayState =
   { status: "loading" } | { status: "loaded"; saint: SaintOfDayInfo } | { status: "error" };
-
-type CountdownResponse = {
-  targetDate: string;
-  remainingMilliseconds: number;
-  remaining: {
-    days: number;
-    hours: number;
-    minutes: number;
-    seconds: number;
-  };
-};
-
-function JubileeCountdown() {
-  const [countdown, setCountdown] = useState<CountdownResponse["remaining"] | null>(null);
-  const [targetDate, setTargetDate] = useState("");
-
-  useEffect(() => {
-    let remainingMilliseconds = 0;
-    let localTimer: ReturnType<typeof setInterval>;
-    let apiTimer: ReturnType<typeof setInterval>;
-
-    const updateLocalCountdown = () => {
-      remainingMilliseconds = Math.max(0, remainingMilliseconds - 1000);
-      const remainingSeconds = Math.floor(remainingMilliseconds / 1000);
-      setCountdown({
-        days: Math.floor(remainingSeconds / 86400),
-        hours: Math.floor((remainingSeconds % 86400) / 3600),
-        minutes: Math.floor((remainingSeconds % 3600) / 60),
-        seconds: remainingSeconds % 60,
-      });
-    };
-
-    const fetchCountdown = async () => {
-      try {
-        const response = await fetch("/api/countdown", { cache: "no-store" });
-        if (!response.ok) throw new Error("Não foi possível carregar a contagem regressiva.");
-
-        const data = (await response.json()) as CountdownResponse;
-        remainingMilliseconds = data.remainingMilliseconds;
-        setTargetDate(data.targetDate);
-        setCountdown(data.remaining);
-      } catch {
-        setCountdown({ days: 0, hours: 0, minutes: 0, seconds: 0 });
-      }
-    };
-
-    void fetchCountdown();
-    localTimer = setInterval(updateLocalCountdown, 1000);
-    apiTimer = setInterval(() => void fetchCountdown(), 60000);
-
-    return () => {
-      clearInterval(localTimer);
-      clearInterval(apiTimer);
-    };
-  }, []);
-
-  const units = [
-    { value: countdown?.days ?? 0, label: "Dias" },
-    { value: countdown?.hours ?? 0, label: "Horas" },
-    { value: countdown?.minutes ?? 0, label: "Minutos" },
-    { value: countdown?.seconds ?? 0, label: "Segundos" },
-  ];
-
-  return (
-    <div
-      className="w-full max-w-[18rem] rounded-[1.35rem] border border-[oklch(1_0_0/22%)] bg-[oklch(1_0_0/10%)] p-2.5 shadow-[0_16px_40px_oklch(0_0_0/22%)] backdrop-blur-xl"
-      role="timer"
-      aria-live="polite"
-    >
-      <div className="mb-2 flex items-center justify-between px-0.5">
-        <span className="text-[0.58rem] font-semibold tracking-[0.14em] text-[oklch(1_0_0/72%)] uppercase">
-          Jubileu de Prata
-        </span>
-        <span className="text-[0.68rem] font-medium text-[oklch(1_0_0/90%)]">
-          26 jan{targetDate ? ` ${targetDate.slice(0, 4)}` : ""}
-        </span>
-      </div>
-      <div className="grid grid-cols-4 gap-1.5">
-        {units.map((unit) => (
-          <div
-            key={unit.label}
-            className="flex min-h-16 flex-col items-center justify-center rounded-[0.85rem] border border-[oklch(1_0_0/16%)] bg-[oklch(1_0_0/10%)] px-1 shadow-[inset_0_1px_oklch(1_0_0/14%)]"
-          >
-            <strong className="text-xl font-semibold tracking-tight text-white tabular-nums sm:text-2xl">
-              {String(unit.value).padStart(2, "0")}
-            </strong>
-            <span className="mt-1 text-[0.52rem] font-medium text-[oklch(1_0_0/68%)] uppercase sm:text-[0.58rem]">
-              {unit.label}
-            </span>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
 
 type WeatherResponse = {
   current: {
@@ -966,7 +959,7 @@ function Home() {
         />
         <div className="container-page pointer-events-none relative z-10 flex justify-center pt-24 sm:absolute sm:inset-x-0 sm:top-24 sm:justify-end sm:pt-0">
           <div className="pointer-events-auto w-full max-w-[18rem]">
-            <JubileeCountdown />
+            <JubileeCountdown variant="home" />
           </div>
         </div>
         <div className="container-page relative flex flex-1 flex-col justify-end pt-8 pb-12 sm:min-h-[92vh] sm:flex-none sm:pt-36 sm:pb-20">
