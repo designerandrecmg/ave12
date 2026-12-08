@@ -1,15 +1,65 @@
 # Portal da Paróquia Nossa Senhora Aparecida
 
-Site institucional da Paróquia Nossa Senhora Aparecida, com informações gerais, agenda litúrgica, horários de missas, notícias, galeria, links de contato e conteúdo do Jubileu de Prata.
+Site institucional da Paróquia Nossa Senhora Aparecida, com informações gerais, liturgia diária, horários de missas, notícias, acervo de fotos históricas, links de contato e conteúdo do Jubileu de Prata.
+
+## Apresentação do projeto
+
+Este projeto é um portal web responsivo para centralizar informações e serviços da Paróquia Nossa Senhora Aparecida, em Maringá — PR. O público pode consultar horários, acompanhar notícias e conteúdos religiosos, conhecer as comunidades e entrar em contato com a secretaria por canais digitais.
+
+## Funcionalidades do site
+
+### Páginas e serviços
+
+| Rota | Funcionalidades |
+| --- | --- |
+| `/` | Página inicial com apresentação da paróquia, atalhos para serviços, previsão do tempo de Maringá, liturgia do dia, santo do dia, notícias recentes e links para agenda, Jubileu e eventos. Exibe também a contagem regressiva do Jubileu. |
+| `/a-paroquia` | Apresenta a missão, a visão, os valores, a padroeira, o pároco, os diáconos e as comunidades eclesiais de base (CEBs). Inclui mapa interativo com áreas e marcadores importados de arquivo KML. |
+| `/capela-nossa-senhora-de-fatima` | Apresenta a comunidade da Capela Nossa Senhora de Fátima, seus horários de celebração, um carrossel de fotos da capela, uma galeria de casamentos e acesso ao WhatsApp da secretaria. |
+| `/centro-catequetico` | Apresenta os caminhos de formação cristã, vídeo institucional, conteúdos de catequese expansíveis, leituras gratuitas e links para fontes oficiais da Igreja. Direciona dúvidas e inscrições para a secretaria. |
+| `/historia` | Exibe marcos da história paroquial em uma linha do tempo e um acervo de fotografias históricas. |
+| `/noticias` | Lista notícias, permite filtrar por categoria e apresenta título, resumo, autoria, data e imagem. |
+| `/noticias/:slug` | Exibe uma notícia completa, permite compartilhá-la pelo recurso nativo do dispositivo ou copiar seu link e apresenta até três notícias relacionadas. |
+| `/agenda` | Direciona ao calendário completo mantido pela Arquidiocese de Maringá. |
+| `/horarios` | Apresenta horários de missas, confissões, adoração, secretaria e outros atendimentos, além de atalhos para localização e contato. |
+| `/ave12` | Reúne informações, objetivos, programação, oração em texto e áudio e conteúdo multimídia do Jubileu de Prata. A programação pode ser atualizada pelo banco de dados. |
+| `/show-de-premios` | Apresenta informações do evento, premiações, perguntas frequentes e links para compra de cartelas, secretaria e regulamento. |
+| `/regulamento` | Exibe as regras do Show de Prêmios e permite imprimir ou salvar o documento como PDF pelo navegador. |
+| `/camisetas` | Apresenta a camiseta do Jubileu, tamanhos e valor; o pedido é encaminhado pelo WhatsApp oficial. |
+| `/contato` | Reúne telefone, WhatsApp, e-mail, endereço, redes sociais, canal de avisos e mapa incorporado. |
+| `/faq` | Apresenta perguntas e respostas em formato expansível sobre serviços e atividades da paróquia. |
+| `/link-bio` | Página compacta para acesso rápido pelo celular: horários da matriz e da capela, devoções, confissões, grupos de oração, contatos, localização e acesso ao Show de Prêmios. Permite copiar a chave Pix para dízimos e ofertas; não processa pagamentos. |
+| `/galeria` | Rota antiga que redireciona para a página inicial; o acervo de fotos históricas está em `/historia`. |
+| `/sitemap.xml` | Disponibiliza o mapa de páginas do site para mecanismos de busca. |
+
+### Recursos compartilhados
+
+- **Navegação responsiva:** menu principal em telas grandes e menu compacto em dispositivos móveis; cabeçalho e rodapé com links internos e canais oficiais.
+- **Ajuda rápida:** botão flutuante com perguntas frequentes, resposta selecionada, acesso ao FAQ completo e link para o WhatsApp. O widget não usa inteligência artificial: as respostas vêm do FAQ cadastrado.
+- **Contagem do Jubileu:** contador de dias, horas, minutos e segundos até o próximo 26 de janeiro, às 20h no fuso de São Paulo. Também aparece em um pop-up com efeito de vidro (glassmorphism) somente em telas desktop (largura mínima de 1024 px), que pode ser fechado.
+- **Liturgia:** nos demais dias, a página inicial consulta a liturgia diária. Aos sábados, mostra a celebração e as leituras do domingo seguinte, correspondentes à missa da vigília; essa exceção não se aplica aos outros dias.
+- **Mapa das CEBs:** apresenta polígonos e pontos do KML sobre o mapa OpenStreetMap, com marcadores selecionáveis. Em celulares, o arraste com um dedo fica desativado para permitir a rolagem da página; o zoom do mapa continua disponível.
+- **Dados atualizados:** notícias, horários, perguntas frequentes, linha do tempo, programação do Jubileu e prêmios podem ser carregados do Neon. Se a consulta ao banco falhar ou a variável do banco não estiver configurada, esses conteúdos usam os dados locais de demonstração.
+- **Conteúdo externo:** previsão do tempo via Open-Meteo, santo do dia via A12, liturgia diária via serviço externo e calendário completo via Arquidiocese de Maringá.
+- **Compartilhamento e contato:** links de telefone, e-mail, WhatsApp, redes sociais, localização, calendário, ingressos e compra de camiseta encaminham o usuário aos respectivos serviços.
+- **Metadados e indexação:** páginas com títulos e descrições próprios; FAQ e notícias incluem dados estruturados, e o site publica um sitemap.
+
+### Endpoints da aplicação
+
+| Endpoint | Função |
+| --- | --- |
+| `GET /api/countdown` | Retorna a data-alvo e o tempo restante para o próximo 26 de janeiro às 20h em São Paulo. |
+| `GET /api/sunday-liturgy?date=AAAA-MM-DD` | Retorna em JSON a data e o HTML da página arquivada de um domingo válido. A página inicial usa esse endpoint aos sábados para exibir a liturgia da missa dominical. |
+| `GET /api/catequese` | Retorna em JSON os conteúdos, livros e fontes da biblioteca catequética. |
 
 ## Tecnologias
 
 - React 19
 - TypeScript
-- Vite
+- Vite e Nitro
 - TanStack Start / TanStack Router
-- Tailwind CSS
-- shadcn/ui
+- Tailwind CSS e componentes Radix UI
+- Neon PostgreSQL para dados de conteúdo
+- Leaflet e OpenStreetMap para o mapa das CEBs
 
 ## Requisitos
 
@@ -35,11 +85,12 @@ O widget de clima usa a API gratuita do [Open-Meteo](https://open-meteo.com/) pa
 ## Scripts disponíveis
 
 ```bash
-npm run dev      # inicia o ambiente de desenvolvimento
-npm run build    # gera a build de produção
-npm run preview  # visualiza a build localmente
-npm run lint     # executa a análise estática
-npm run format   # formata o código com Prettier
+npm run dev       # inicia o ambiente de desenvolvimento
+npm run build     # gera a build de produção
+npm run preview   # visualiza a build após executar o build
+npm run lint      # executa a análise estática
+npm run format    # formata o código com Prettier
+npm run db:seed   # recria os dados de exemplo no banco; use somente em ambiente de teste
 ```
 
 ## Estrutura principal
