@@ -15,6 +15,7 @@ import {
 import { chapelSchedule, parish } from "@/data/site";
 import chapelWedding from "@/assets/CASA CAPELA.jpeg";
 import chapelWeddingDetail from "@/assets/CASA CAPELA 02.jpeg";
+import weddingChapelImage from "@/assets/casamento capela.jpeg";
 import matrizWedding from "@/assets/CASA MATRIZ.jpeg";
 import chapelAerial from "@/assets/AEREO CAPELA.jpg";
 import chapelDuo from "@/assets/CAPELA DUO.jpg";
@@ -29,6 +30,11 @@ const weddingPhotos = [
   {
     src: chapelWeddingDetail,
     alt: "Altar preparado com flores para uma celebração de casamento",
+    caption: "Capela Nossa Senhora de Fátima",
+  },
+  {
+    src: weddingChapelImage,
+    alt: "Celebração de casamento com os convidados reunidos na igreja",
     caption: "Capela Nossa Senhora de Fátima",
   },
   {
