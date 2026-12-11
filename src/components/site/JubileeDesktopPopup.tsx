@@ -41,9 +41,6 @@ export function JubileeDesktopPopup() {
             className="absolute inset-0 bg-gradient-to-br from-white/20 via-white/5 to-black/20"
           />
           <div className="relative">
-            <h2 className="mx-auto max-w-4xl text-center text-2xl leading-tight font-bold text-white uppercase [text-shadow:0_1px_3px_rgb(0_0_0/35%)] sm:text-3xl lg:text-4xl">
-              Prepare o coração! A contagem regressiva já começou para celebrarmos o Jubileu de Prata
-            </h2>
             <div className="mt-7 grid items-center gap-6 md:grid-cols-2 lg:mt-9 lg:gap-10">
               <JubileeCountdown variant="popup" />
               <img
