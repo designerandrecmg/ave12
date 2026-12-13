@@ -12,11 +12,11 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from "@/components/ui/carousel";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { chapelSchedule, parish } from "@/data/site";
 import chapelWedding from "@/assets/CASA CAPELA.jpeg";
 import chapelWeddingDetail from "@/assets/CASA CAPELA 02.jpeg";
 import weddingChapelImage from "@/assets/casamento capela.jpeg";
-import matrizWedding from "@/assets/CASA MATRIZ.jpeg";
 import chapelAerial from "@/assets/AEREO CAPELA.jpg";
 import chapelDuo from "@/assets/CAPELA DUO.jpg";
 import chapelFaithful from "@/assets/CAPELA E FIELS.jpg";
@@ -36,11 +36,6 @@ const weddingPhotos = [
     src: weddingChapelImage,
     alt: "Celebração de casamento com os convidados reunidos na igreja",
     caption: "Capela Nossa Senhora de Fátima",
-  },
-  {
-    src: matrizWedding,
-    alt: "Interior da Igreja Matriz Nossa Senhora Aparecida decorado para um casamento",
-    caption: "Igreja Matriz Nossa Senhora Aparecida",
   },
 ];
 
@@ -262,32 +257,61 @@ function ChapelHeroCarousel() {
 }
 
 function WeddingGallery() {
+  const [selectedPhoto, setSelectedPhoto] = useState<(typeof weddingPhotos)[number] | null>(null);
+
   return (
-    <Carousel
-      opts={{ align: "start", loop: true }}
-      aria-label="Fotos de celebrações de casamento"
-      className="px-10"
-    >
-      <CarouselContent>
-        {weddingPhotos.map((photo) => (
-          <CarouselItem key={photo.src}>
-            <figure>
-              <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-accent/60">
-                <img
-                  src={photo.src}
-                  alt={photo.alt}
-                  className="absolute inset-0 size-full object-contain p-1"
-                />
-              </div>
-              <figcaption className="mt-3 text-center text-sm font-medium text-muted-foreground">
-                {photo.caption}
-              </figcaption>
-            </figure>
-          </CarouselItem>
-        ))}
-      </CarouselContent>
-      <CarouselPrevious aria-label="Foto anterior" className="left-0" />
-      <CarouselNext aria-label="Próxima foto" className="right-0" />
-    </Carousel>
+    <>
+      <Carousel
+        opts={{ align: "start", loop: true }}
+        aria-label="Fotos de celebrações de casamento na capela"
+        className="px-10"
+      >
+        <CarouselContent>
+          {weddingPhotos.map((photo) => (
+            <CarouselItem key={photo.src}>
+              <figure>
+                <button
+                  type="button"
+                  onClick={() => setSelectedPhoto(photo)}
+                  aria-label={`Ampliar foto: ${photo.alt}`}
+                  className="relative block aspect-[4/3] w-full overflow-hidden rounded-2xl bg-accent/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                >
+                  <img
+                    src={photo.src}
+                    alt={photo.alt}
+                    className="absolute inset-0 size-full object-contain p-1"
+                  />
+                </button>
+                <figcaption className="mt-3 text-center text-sm font-medium text-muted-foreground">
+                  {photo.caption}
+                </figcaption>
+              </figure>
+            </CarouselItem>
+          ))}
+        </CarouselContent>
+        <CarouselPrevious aria-label="Foto anterior" className="left-0" />
+        <CarouselNext aria-label="Próxima foto" className="right-0" />
+      </Carousel>
+
+      <Dialog
+        open={selectedPhoto !== null}
+        onOpenChange={(open) => {
+          if (!open) setSelectedPhoto(null);
+        }}
+      >
+        <DialogContent className="w-[calc(100vw-2rem)] max-w-6xl border-0 bg-transparent p-0 shadow-none sm:rounded-none">
+          <DialogTitle className="sr-only">
+            {selectedPhoto?.alt ?? "Foto ampliada da Capela Nossa Senhora de Fátima"}
+          </DialogTitle>
+          {selectedPhoto && (
+            <img
+              src={selectedPhoto.src}
+              alt={selectedPhoto.alt}
+              className="max-h-[85vh] w-full rounded-lg object-contain"
+            />
+          )}
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }

@@ -146,7 +146,9 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
-  const isLinkBio = useRouterState({ select: (state) => state.location.pathname === "/link-bio" });
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const isLinkBio = pathname === "/link-bio";
+  const isHomePage = pathname === "/";
 
   useEffect(() => {
     const isEditable = (target: EventTarget | null) =>
@@ -203,7 +205,7 @@ function RootComponent() {
         {!isLinkBio && <Footer />}
       </div>
       {!isLinkBio && <FaqChatWidget />}
-      {!isLinkBio && <JubileeDesktopPopup />}
+      {isHomePage && <JubileeDesktopPopup />}
       <JubileeConfetti />
     </QueryClientProvider>
   );

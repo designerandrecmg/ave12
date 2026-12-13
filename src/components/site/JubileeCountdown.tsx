@@ -12,7 +12,7 @@ type CountdownResponse = {
 };
 
 type JubileeCountdownProps = {
-  variant?: "home" | "popup";
+  variant?: "home" | "popup" | "page";
 };
 
 export function JubileeCountdown({ variant = "home" }: JubileeCountdownProps) {
@@ -73,7 +73,46 @@ export function JubileeCountdown({ variant = "home" }: JubileeCountdownProps) {
 
   if (error) {
     return (
-      <p className={variant === "popup" ? "text-center text-sm text-white" : "text-sm"}>{error}</p>
+      <p
+        className={
+          variant === "popup" || variant === "page" ? "text-center text-sm text-white" : "text-sm"
+        }
+      >
+        {error}
+      </p>
+    );
+  }
+
+  if (variant === "page") {
+    return (
+      <div
+        className="w-full max-w-[24rem] rounded-[1.5rem] border border-white/65 bg-[#2db3df] p-4 text-[#08364c] shadow-[0_20px_50px_rgb(45_179_223/35%)]"
+        role="timer"
+      >
+        <div className="mb-3 flex items-center justify-between gap-2">
+          <span className="text-xs font-bold tracking-wide text-[#08364c] uppercase">
+            Jubileu de Prata
+          </span>
+          <span className="text-xs font-semibold text-[#08364c]">
+            26 jan {targetDate.slice(0, 4)}
+          </span>
+        </div>
+        <div className="grid grid-cols-4 gap-2">
+          {units.map((unit) => (
+            <div
+              key={unit.label}
+              className="flex min-h-20 flex-col items-center justify-center rounded-xl border border-white/75 bg-white/70 px-1 shadow-[inset_0_1px_rgb(255_255_255/60%)] backdrop-blur-sm"
+            >
+              <strong className="text-2xl font-semibold tracking-tight text-[#08364c] tabular-nums sm:text-3xl">
+                {String(unit.value).padStart(2, "0")}
+              </strong>
+              <span className="mt-1 text-[0.6rem] font-semibold text-[#164b61] uppercase sm:text-xs">
+                {unit.label}
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
     );
   }
 

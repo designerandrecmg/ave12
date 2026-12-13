@@ -1,12 +1,24 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { CalendarDays, Clock, HandHeart, MapPin, Target, Sparkles } from "lucide-react";
+import { useRef } from "react";
+import {
+  CalendarDays,
+  Clock,
+  HandHeart,
+  MapPin,
+  Maximize,
+  Play,
+  Target,
+  Sparkles,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageHero, SectionTitle } from "@/components/site/Section";
 import { Reveal } from "@/components/site/Reveal";
+import { JubileeCountdown } from "@/components/site/JubileeCountdown";
 import { formatDate, parish } from "@/data/site";
 import { fetchAgenda, type AgendaItem } from "@/lib/content";
 import comunidadeImg from "@/assets/comunidade.jpg";
 import jubileePrayerAudio from "@/assets/AUD ORAÇÃO JUBILEU.mp3";
+import jubileeMemoriesImage from "@/assets/MEMORIAS DO JUBILEU.svg";
 
 export const Route = createFileRoute("/ave12")({
   loader: async () => ({ agenda: await fetchAgenda() }),
@@ -69,6 +81,7 @@ function Ave12() {
         eyebrow="Jubileu de Prata"
         title="Jubileu de Prata"
         description="Doze meses. Uma comunidade. Um compromisso comum com a missão da Paróquia Nossa Senhora Aparecida."
+        image={<JubileeCountdown variant="page" />}
       >
         <div className="flex flex-wrap gap-3">
           <Button asChild size="lg" variant="outline" className="rounded-full">
@@ -188,22 +201,118 @@ function Ave12() {
 
       <section className="section-y">
         <div className="container-page">
-          <SectionTitle
-            eyebrow="Multimídia"
-            title="Vídeos e imagens do Jubileu de Prata"
-            description="Espaço preparado para os vídeos institucionais e o material gráfico produzido pela PASCOM."
-          />
-          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {Array.from({ length: 6 }).map((_, i) => (
-              <Reveal key={i} delay={i * 0.04}>
-                <div className="flex aspect-video items-center justify-center rounded-2xl border border-dashed border-border bg-muted text-sm text-muted-foreground">
-                  Mídia {i + 1}
-                </div>
-              </Reveal>
-            ))}
-          </div>
+          <SectionTitle eyebrow="Multimídia" title="Documentário: Memórias do Jubileu" />
+          <Reveal className="mt-10">
+            <article className="mx-auto max-w-3xl">
+              <img
+                src={jubileeMemoriesImage}
+                alt="Memórias do Jubileu"
+                className="mt-8 block h-auto w-full rounded-2xl"
+              />
+              <div className="mt-8 space-y-5">
+                <p className="text-sm font-semibold tracking-wide text-primary uppercase">
+                  Documentário | Especial Jubileu de Prata – 25 anos
+                </p>
+                <p className="text-base leading-relaxed text-muted-foreground">
+                  Uma história construída por muitas mãos, vivida por inúmeras pessoas e preservada
+                  na memória de uma comunidade de fé.
+                </p>
+                <p className="text-base leading-relaxed text-muted-foreground">
+                  Em preparação para a celebração dos 25 anos da Paróquia Nossa Senhora Aparecida,
+                  em Maringá (PR), nasce o documentário Memórias do Jubileu – O que a nossa
+                  comunidade guarda no coração. Uma produção dedicada ao resgate da memória
+                  comunitária, à valorização das pessoas e ao reconhecimento de uma trajetória
+                  marcada pela fé, pela devoção e pela dedicação de tantos fiéis.
+                </p>
+                <p className="text-base leading-relaxed text-muted-foreground">
+                  Para a realização deste documentário, algumas pessoas da comunidade foram
+                  selecionadas e convidadas a compartilhar suas lembranças, experiências de fé e
+                  momentos marcantes vividos na paróquia.
+                </p>
+                <p className="text-base leading-relaxed text-muted-foreground">
+                  Cada participante carrega consigo diferentes capítulos dessa história. Por meio de
+                  seus testemunhos, somos convidados a conhecer experiências, desafios, conquistas,
+                  vínculos e sentimentos que atravessam gerações.
+                </p>
+                <p className="text-base leading-relaxed text-muted-foreground">
+                  Os relatos foram registrados em um ambiente de acolhida e conversa, respeitando a
+                  singularidade de cada história e permitindo que as memórias fossem compartilhadas
+                  de maneira espontânea e verdadeira.
+                </p>
+                <p className="text-base leading-relaxed text-muted-foreground">
+                  É importante destacar que a seleção dos entrevistados não representa uma lista de
+                  pessoas que construíram a paróquia, mas uma oportunidade de reunir algumas das
+                  muitas histórias que fazem parte dela.
+                </p>
+                <p className="text-base leading-relaxed text-muted-foreground">
+                  Afinal, todos fazem parte desta história. Mesmo aqueles que não participaram das
+                  gravações, mas que estiveram presentes em algum momento dessa caminhada,
+                  contribuíram para formar a comunidade que conhecemos hoje. Cada família, cada
+                  pastoral, cada celebração, cada oração e cada gesto de serviço deixaram marcas
+                  nessa trajetória.
+                </p>
+                <p className="pt-2 text-center text-lg font-bold text-primary uppercase">
+                  25 anos de uma história que continua
+                </p>
+              </div>
+            </article>
+          </Reveal>
+
+          <section
+            className="mx-auto mt-16 max-w-6xl border-t border-border pt-12"
+            aria-label="Vídeos do documentário"
+          >
+            <h3 className="text-2xl font-semibold">Vídeos do documentário</h3>
+            <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {Array.from({ length: 14 }).map((_, i) => (
+                <Reveal key={i} delay={i * 0.04}>
+                  <JubileeVideoFrame number={i + 1} />
+                </Reveal>
+              ))}
+            </div>
+          </section>
         </div>
       </section>
     </>
+  );
+}
+
+function JubileeVideoFrame({ number }: { number: number }) {
+  const frameRef = useRef<HTMLDivElement>(null);
+
+  return (
+    <div
+      ref={frameRef}
+      role="group"
+      aria-label={`Quadro do vídeo ${number}`}
+      className="relative flex aspect-video flex-col items-center justify-center rounded-2xl bg-foreground text-sm font-medium text-background [&:fullscreen]:h-screen [&:fullscreen]:w-screen [&:fullscreen]:aspect-auto [&:fullscreen]:rounded-none"
+    >
+      <div className="flex items-center gap-2">
+        <Play className="size-5 fill-current" aria-hidden />
+        Vídeo {number}
+      </div>
+      <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-3 rounded-b-2xl bg-black/50 px-3 py-2 text-xs [&:fullscreen]:rounded-none">
+        <label className="flex items-center gap-2">
+          <span>Qualidade</span>
+          <select
+            aria-label={`Qualidade do vídeo ${number}`}
+            disabled
+            value="pending"
+            className="rounded bg-background/15 px-2 py-1 text-background disabled:cursor-not-allowed disabled:opacity-70"
+          >
+            <option value="pending">HD indisponível</option>
+          </select>
+        </label>
+        <button
+          type="button"
+          onClick={() => void frameRef.current?.requestFullscreen()}
+          aria-label={`Assistir vídeo ${number} em tela cheia`}
+          className="inline-flex items-center gap-1 rounded px-2 py-1 hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+        >
+          <Maximize className="size-4" aria-hidden />
+          Tela cheia
+        </button>
+      </div>
+    </div>
   );
 }

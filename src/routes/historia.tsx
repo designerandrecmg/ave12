@@ -13,6 +13,9 @@ import historicalPhotoKitchen from "@/assets/fotos historicas/cozinha.jpg";
 import historicalPhotoChild from "@/assets/fotos historicas/criança.jpg";
 import historicalPhotoFeast from "@/assets/fotos historicas/festa.jpg";
 import historicalPhotoArchive from "@/assets/fotos historicas/historica.jpg";
+import historicalPhotoFoundationStone from "@/assets/fotos historicas/LEMBRANÇA DO LANÇAMENTO DA PEDRA FUNDAMENTAL.svg";
+import historicalPhotoTribute from "@/assets/fotos historicas/cartão homenagem.jpg";
+import historicalPhotoOnildoNewspaper from "@/assets/fotos historicas/JORNAL PE ONILDO PINTURA.png";
 
 const historicalPhotos = [
   {
@@ -34,6 +37,18 @@ const historicalPhotos = [
   {
     src: historicalPhotoChurch,
     alt: "Fachada da igreja da comunidade",
+  },
+  {
+    src: historicalPhotoFoundationStone,
+    alt: "Lembrança do lançamento da pedra fundamental",
+  },
+  {
+    src: historicalPhotoTribute,
+    alt: "Cartão de homenagem com pintura religiosa no interior da igreja",
+  },
+  {
+    src: historicalPhotoOnildoNewspaper,
+    alt: "Jornal com matéria sobre o padre Onildo e a pintura da igreja",
   },
   {
     src: historicalPhotoParish,
