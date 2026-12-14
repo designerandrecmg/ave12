@@ -1,11 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import {
   CalendarDays,
   Clock,
   HandHeart,
   MapPin,
   Maximize,
+  Pause,
   Play,
   Target,
   Sparkles,
@@ -279,8 +280,12 @@ function Ave12() {
 
 function JubileeVideoFrame({ number }: { number: number }) {
   const frameRef = useRef<HTMLDivElement>(null);
+  const iframeRef = useRef<HTMLIFrameElement>(null);
+  const [isPlaying, setIsPlaying] = useState(false);
   const videoUrl =
-    number === 1 ? "https://www.youtube-nocookie.com/embed/JrCEjg92SbI?rel=0" : undefined;
+    number === 1
+      ? "https://www.youtube-nocookie.com/embed/JrCEjg92SbI?controls=0&enablejsapi=1&rel=0"
+      : undefined;
 
   return (
     <div data-jubilee-video={number} role="group" aria-label={`Quadro do vídeo ${number}`}>
@@ -290,6 +295,7 @@ function JubileeVideoFrame({ number }: { number: number }) {
       >
         {videoUrl ? (
           <iframe
+            ref={iframeRef}
             src={videoUrl}
             title="José Claudecir - vídeo 1"
             className="size-full border-0 bg-black"
@@ -304,15 +310,39 @@ function JubileeVideoFrame({ number }: { number: number }) {
           </div>
         )}
       </div>
-      <div className="mt-2 flex items-center justify-end gap-3 text-xs text-foreground">
+      <div className="mt-2 flex items-center justify-between gap-3 text-xs text-foreground">
+        {videoUrl && (
+          <button
+            type="button"
+            onClick={() => {
+              const nextIsPlaying = !isPlaying;
+              iframeRef.current?.contentWindow?.postMessage(
+                JSON.stringify({
+                  event: "command",
+                  func: nextIsPlaying ? "playVideo" : "pauseVideo",
+                  args: [],
+                }),
+                "https://www.youtube-nocookie.com",
+              );
+              setIsPlaying(nextIsPlaying);
+            }}
+            aria-label={isPlaying ? "Pausar vídeo" : "Reproduzir vídeo"}
+            className="inline-flex size-9 items-center justify-center rounded-lg border border-border hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          >
+            {isPlaying ? (
+              <Pause className="size-4" aria-hidden />
+            ) : (
+              <Play className="size-4 fill-current" aria-hidden />
+            )}
+          </button>
+        )}
         <button
           type="button"
           onClick={() => void frameRef.current?.requestFullscreen()}
           aria-label={`Assistir vídeo ${number} em tela cheia`}
-          className="inline-flex items-center gap-1 rounded-lg border border-border px-2.5 py-1.5 hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          className="inline-flex size-9 items-center justify-center rounded-lg border border-border hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
           <Maximize className="size-4" aria-hidden />
-          Tela cheia
         </button>
       </div>
     </div>
