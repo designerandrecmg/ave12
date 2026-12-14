@@ -279,35 +279,37 @@ function Ave12() {
 
 function JubileeVideoFrame({ number }: { number: number }) {
   const frameRef = useRef<HTMLDivElement>(null);
+  const videoUrl =
+    number === 1 ? "https://www.youtube-nocookie.com/embed/JrCEjg92SbI?rel=0" : undefined;
 
   return (
-    <div
-      ref={frameRef}
-      role="group"
-      aria-label={`Quadro do vídeo ${number}`}
-      className="relative flex aspect-video flex-col items-center justify-center rounded-2xl bg-foreground text-sm font-medium text-background [&:fullscreen]:h-screen [&:fullscreen]:w-screen [&:fullscreen]:aspect-auto [&:fullscreen]:rounded-none"
-    >
-      <div className="flex items-center gap-2">
-        <Play className="size-5 fill-current" aria-hidden />
-        Vídeo {number}
+    <div data-jubilee-video={number} role="group" aria-label={`Quadro do vídeo ${number}`}>
+      <div
+        ref={frameRef}
+        className="relative flex aspect-video flex-col items-center justify-center overflow-hidden rounded-2xl bg-foreground text-sm font-medium text-background [&:fullscreen]:h-screen [&:fullscreen]:w-screen [&:fullscreen]:aspect-auto [&:fullscreen]:rounded-none"
+      >
+        {videoUrl ? (
+          <iframe
+            src={videoUrl}
+            title="José Claudecir - vídeo 1"
+            className="size-full border-0 bg-black"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            referrerPolicy="strict-origin-when-cross-origin"
+            allowFullScreen
+          />
+        ) : (
+          <div className="flex items-center gap-2">
+            <Play className="size-5 fill-current" aria-hidden />
+            Vídeo {number}
+          </div>
+        )}
       </div>
-      <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-3 rounded-b-2xl bg-black/50 px-3 py-2 text-xs [&:fullscreen]:rounded-none">
-        <label className="flex items-center gap-2">
-          <span>Qualidade</span>
-          <select
-            aria-label={`Qualidade do vídeo ${number}`}
-            disabled
-            value="pending"
-            className="rounded bg-background/15 px-2 py-1 text-background disabled:cursor-not-allowed disabled:opacity-70"
-          >
-            <option value="pending">HD indisponível</option>
-          </select>
-        </label>
+      <div className="mt-2 flex items-center justify-end gap-3 text-xs text-foreground">
         <button
           type="button"
           onClick={() => void frameRef.current?.requestFullscreen()}
           aria-label={`Assistir vídeo ${number} em tela cheia`}
-          className="inline-flex items-center gap-1 rounded px-2 py-1 hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          className="inline-flex items-center gap-1 rounded-lg border border-border px-2.5 py-1.5 hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
           <Maximize className="size-4" aria-hidden />
           Tela cheia
