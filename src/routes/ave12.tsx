@@ -284,7 +284,7 @@ function JubileeVideoFrame({ number }: { number: number }) {
   const [isPlaying, setIsPlaying] = useState(false);
   const videoUrl =
     number === 1
-      ? "https://www.youtube-nocookie.com/embed/JrCEjg92SbI?controls=0&enablejsapi=1&rel=0&vq=highres"
+      ? "https://www.youtube-nocookie.com/embed/JrCEjg92SbI?controls=0&enablejsapi=1&rel=0&vq=highres&cc_load_policy=0&iv_load_policy=3"
       : undefined;
 
   return (
