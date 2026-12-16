@@ -285,7 +285,9 @@ function JubileeVideoFrame({ number }: { number: number }) {
   const videoUrl =
     number === 1
       ? "https://www.youtube-nocookie.com/embed/JrCEjg92SbI?controls=0&enablejsapi=1&rel=0&vq=highres&cc_load_policy=0&iv_load_policy=3"
-      : undefined;
+      : number === 2
+        ? "https://www.youtube-nocookie.com/embed/OlB2q6jWxWk?controls=0&enablejsapi=1&rel=0&vq=highres&cc_load_policy=0&iv_load_policy=3"
+        : undefined;
 
   return (
     <div data-jubilee-video={number} role="group" aria-label={`Quadro do vídeo ${number}`}>
@@ -297,7 +299,7 @@ function JubileeVideoFrame({ number }: { number: number }) {
           <iframe
             ref={iframeRef}
             src={videoUrl}
-            title="José Claudecir - vídeo 1"
+            title={`Vídeo ${number} do documentário`}
             className="pointer-events-none size-full border-0 bg-black"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
             referrerPolicy="strict-origin-when-cross-origin"
