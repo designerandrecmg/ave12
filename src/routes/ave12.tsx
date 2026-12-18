@@ -2,11 +2,13 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useRef, useState } from "react";
 import {
   CalendarDays,
+  ChevronLeft,
+  ChevronRight,
   Clock,
+  Film,
   HandHeart,
   MapPin,
   Maximize,
-  Pause,
   Play,
   Target,
   Sparkles,
@@ -19,7 +21,8 @@ import { formatDate, parish } from "@/data/site";
 import { fetchAgenda, type AgendaItem } from "@/lib/content";
 import comunidadeImg from "@/assets/comunidade.jpg";
 import jubileePrayerAudio from "@/assets/AUD ORAÇÃO JUBILEU.mp3";
-import jubileeMemoriesImage from "@/assets/MEMORIAS DO JUBILEU.svg";
+import parishBackground from "@/assets/PAROQUIA.svg";
+import jubileeMemoriesLogo from "@/assets/IMG LOGO AND MEMORIA.svg";
 
 export const Route = createFileRoute("/ave12")({
   loader: async () => ({ agenda: await fetchAgenda() }),
@@ -75,6 +78,7 @@ const jubileePrayer = [
 function Ave12() {
   const { agenda } = Route.useLoaderData() as { agenda: AgendaItem[] };
   const jubileeSchedule = agenda.filter((item) => item.category === "Jubileu de Prata");
+  const episodesRowRef = useRef<HTMLDivElement>(null);
 
   return (
     <>
@@ -200,78 +204,212 @@ function Ave12() {
         </div>
       </section>
 
-      <section className="section-y">
+      <section className="section-y relative isolate overflow-hidden bg-[#2d2018] text-white">
+        <div aria-hidden className="absolute inset-0 -z-10 overflow-hidden">
+          <img
+            src={parishBackground}
+            alt=""
+            className="size-full scale-105 object-cover opacity-20"
+          />
+          <div className="absolute inset-0 bg-gradient-to-br from-[#24170f]/95 via-[#5b3928]/85 to-[#c18d5c]/55" />
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_70%_15%,rgba(255,224,184,0.3),transparent_48%)]" />
+        </div>
         <div className="container-page">
-          <SectionTitle eyebrow="Multimídia" title="Documentário: Memórias do Jubileu" />
-          <Reveal className="mt-10">
-            <article className="mx-auto max-w-3xl">
-              <img
-                src={jubileeMemoriesImage}
-                alt="Memórias do Jubileu"
-                className="mt-8 block h-auto w-full rounded-2xl"
-              />
-              <div className="mt-8 space-y-5">
-                <p className="text-sm font-semibold tracking-wide text-primary uppercase">
-                  Documentário | Especial Jubileu de Prata – 25 anos
-                </p>
-                <p className="text-base leading-relaxed text-muted-foreground">
-                  Uma história construída por muitas mãos, vivida por inúmeras pessoas e preservada
-                  na memória de uma comunidade de fé.
-                </p>
-                <p className="text-base leading-relaxed text-muted-foreground">
-                  Em preparação para a celebração dos 25 anos da Paróquia Nossa Senhora Aparecida,
-                  em Maringá (PR), nasce o documentário Memórias do Jubileu – O que a nossa
-                  comunidade guarda no coração. Uma produção dedicada ao resgate da memória
-                  comunitária, à valorização das pessoas e ao reconhecimento de uma trajetória
-                  marcada pela fé, pela devoção e pela dedicação de tantos fiéis.
-                </p>
-                <p className="text-base leading-relaxed text-muted-foreground">
-                  Para a realização deste documentário, algumas pessoas da comunidade foram
-                  selecionadas e convidadas a compartilhar suas lembranças, experiências de fé e
-                  momentos marcantes vividos na paróquia.
-                </p>
-                <p className="text-base leading-relaxed text-muted-foreground">
-                  Cada participante carrega consigo diferentes capítulos dessa história. Por meio de
-                  seus testemunhos, somos convidados a conhecer experiências, desafios, conquistas,
-                  vínculos e sentimentos que atravessam gerações.
-                </p>
-                <p className="text-base leading-relaxed text-muted-foreground">
-                  Os relatos foram registrados em um ambiente de acolhida e conversa, respeitando a
-                  singularidade de cada história e permitindo que as memórias fossem compartilhadas
-                  de maneira espontânea e verdadeira.
-                </p>
-                <p className="text-base leading-relaxed text-muted-foreground">
-                  É importante destacar que a seleção dos entrevistados não representa uma lista de
-                  pessoas que construíram a paróquia, mas uma oportunidade de reunir algumas das
-                  muitas histórias que fazem parte dela.
-                </p>
-                <p className="text-base leading-relaxed text-muted-foreground">
-                  Afinal, todos fazem parte desta história. Mesmo aqueles que não participaram das
-                  gravações, mas que estiveram presentes em algum momento dessa caminhada,
-                  contribuíram para formar a comunidade que conhecemos hoje. Cada família, cada
-                  pastoral, cada celebração, cada oração e cada gesto de serviço deixaram marcas
-                  nessa trajetória.
-                </p>
-                <p className="pt-2 text-center text-lg font-bold text-primary uppercase">
-                  25 anos de uma história que continua
-                </p>
-              </div>
-            </article>
-          </Reveal>
-
-          <section
-            className="mx-auto mt-16 max-w-6xl border-t border-border pt-12"
-            aria-label="Vídeos do documentário"
-          >
-            <h3 className="text-2xl font-semibold">Vídeos do documentário</h3>
-            <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {Array.from({ length: 14 }).map((_, i) => (
-                <Reveal key={i} delay={i * 0.04}>
-                  <JubileeVideoFrame number={i + 1} />
-                </Reveal>
-              ))}
+          <div className="mx-auto max-w-6xl">
+            <div className="mb-5 flex items-center gap-2 text-sm font-semibold tracking-[0.18em] text-white/80 uppercase">
+              <Film className="size-4 text-primary" aria-hidden />
+              Espaço do documentário
             </div>
-          </section>
+            <div className="grid gap-4 md:grid-cols-[13rem_minmax(0,1fr)]">
+              <aside className="rounded-3xl border border-white/25 bg-white/15 p-4 shadow-xl backdrop-blur-2xl">
+                <div className="flex items-center gap-3">
+                  <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-white text-[#39271c] shadow-lg">
+                    <Film className="size-5" aria-hidden />
+                  </span>
+                  <div>
+                    <p className="text-xs text-white/65">Coleção especial</p>
+                    <h2 className="font-semibold">Jubileu de Prata</h2>
+                  </div>
+                </div>
+                <nav
+                  aria-label="Navegação do documentário"
+                  className="mt-5 flex gap-2 overflow-x-auto md:flex-col"
+                >
+                  <a
+                    href="#jubilee-story"
+                    className="flex shrink-0 items-center gap-3 rounded-xl bg-white px-3 py-2.5 text-sm font-semibold text-[#302016] transition hover:bg-white/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                  >
+                    <Film className="size-4" aria-hidden />
+                    Documentário
+                  </a>
+                  <a
+                    href="#jubilee-videos"
+                    className="flex shrink-0 items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-white/80 transition hover:bg-white/15 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                  >
+                    <Play className="size-4" aria-hidden />
+                    Episódios
+                  </a>
+                </nav>
+                <p className="mt-auto hidden pt-8 text-xs leading-relaxed text-white/60 md:block">
+                  Uma coleção de histórias, fé e lembranças da nossa comunidade.
+                </p>
+              </aside>
+
+              <div className="min-w-0 overflow-hidden rounded-3xl border border-white/25 bg-[#3a291f]/45 shadow-2xl backdrop-blur-2xl">
+                <section id="jubilee-story" className="p-5 sm:p-8">
+                  <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(15rem,0.72fr)]">
+                    <div className="flex flex-col items-start justify-center">
+                      <p className="text-sm font-semibold tracking-[0.16em] text-primary uppercase">
+                        Documentário · Especial Jubileu de Prata
+                      </p>
+                      <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
+                        Memórias do Jubileu
+                      </h2>
+                      <p className="mt-4 max-w-xl leading-relaxed text-white/75">
+                        25 anos de uma história construída por muitas mãos e preservada na memória
+                        de uma comunidade de fé.
+                      </p>
+                      <a
+                        href="#jubilee-videos"
+                        className="mt-6 inline-flex items-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-semibold text-[#302016] shadow-lg transition hover:bg-white/85 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+                      >
+                        <Play className="size-4 fill-current" aria-hidden />
+                        Ver episódios
+                        <ChevronRight className="size-4" aria-hidden />
+                      </a>
+                    </div>
+                    <div className="relative flex h-40 items-center justify-center overflow-hidden rounded-2xl border border-white/15 bg-black/20 p-4 sm:h-48">
+                      <img
+                        src={jubileeMemoriesLogo}
+                        alt="Identidade visual do documentário Memórias do Jubileu"
+                        className="max-h-32 w-full object-contain sm:max-h-40"
+                      />
+                    </div>
+                  </div>
+                  <details className="group mt-7 border-t border-white/15 pt-4">
+                    <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-semibold text-white/85 marker:content-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
+                      <ChevronRight
+                        className="size-4 transition group-open:rotate-90"
+                        aria-hidden
+                      />
+                      Sobre o documentário
+                    </summary>
+                    <div className="mt-4 max-w-3xl space-y-4 text-sm leading-relaxed text-white/70">
+                      <p>
+                        Uma história construída por muitas mãos, vivida por inúmeras pessoas e
+                        preservada na memória de uma comunidade de fé.
+                      </p>
+                      <p>
+                        Em preparação para a celebração dos 25 anos da Paróquia Nossa Senhora
+                        Aparecida, em Maringá (PR), nasce o documentário Memórias do Jubileu – O que
+                        a nossa comunidade guarda no coração. Uma produção dedicada ao resgate da
+                        memória comunitária, à valorização das pessoas e ao reconhecimento de uma
+                        trajetória marcada pela fé, pela devoção e pela dedicação de tantos fiéis.
+                      </p>
+                      <p>
+                        Para a realização deste documentário, algumas pessoas da comunidade foram
+                        selecionadas e convidadas a compartilhar suas lembranças, experiências de fé
+                        e momentos marcantes vividos na paróquia.
+                      </p>
+                      <p>
+                        Cada participante carrega consigo diferentes capítulos dessa história. Por
+                        meio de seus testemunhos, somos convidados a conhecer experiências,
+                        desafios, conquistas, vínculos e sentimentos que atravessam gerações.
+                      </p>
+                      <p>
+                        Os relatos foram registrados em um ambiente de acolhida e conversa,
+                        respeitando a singularidade de cada história e permitindo que as memórias
+                        fossem compartilhadas de maneira espontânea e verdadeira.
+                      </p>
+                      <p>
+                        É importante destacar que a seleção dos entrevistados não representa uma
+                        lista de pessoas que construíram a paróquia, mas uma oportunidade de reunir
+                        algumas das muitas histórias que fazem parte dela.
+                      </p>
+                      <p>
+                        Afinal, todos fazem parte desta história. Mesmo aqueles que não participaram
+                        das gravações, mas que estiveram presentes em algum momento dessa caminhada,
+                        contribuíram para formar a comunidade que conhecemos hoje. Cada família,
+                        cada pastoral, cada celebração, cada oração e cada gesto de serviço deixaram
+                        marcas nessa trajetória.
+                      </p>
+                      <p className="pt-2 text-center font-bold text-primary uppercase">
+                        25 anos de uma história que continua
+                      </p>
+                    </div>
+                  </details>
+                </section>
+
+                <section
+                  id="jubilee-videos"
+                  className="border-t border-white/15 bg-black/10 p-5 sm:p-8"
+                  aria-label="Vídeos do documentário"
+                >
+                  <div className="flex flex-wrap items-end justify-between gap-4">
+                    <div>
+                      <p className="text-sm font-semibold tracking-[0.16em] text-primary uppercase">
+                        Assista
+                      </p>
+                      <h3 className="mt-2 text-2xl font-semibold sm:text-3xl">
+                        Episódios disponíveis
+                      </h3>
+                    </div>
+                    <span className="text-xs text-white/60 sm:hidden">
+                      Deslize para ver os episódios
+                    </span>
+                    <div className="hidden items-center gap-2 sm:flex">
+                      <span className="text-sm text-white/60">Memórias do Jubileu</span>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          episodesRowRef.current?.scrollBy({ left: -360, behavior: "smooth" })
+                        }
+                        aria-label="Episódios anteriores"
+                        className="flex size-9 items-center justify-center rounded-full border border-white/25 bg-white/10 text-white/80 backdrop-blur-xl transition hover:bg-white/20 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                      >
+                        <ChevronLeft className="size-4" aria-hidden />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          episodesRowRef.current?.scrollBy({ left: 360, behavior: "smooth" })
+                        }
+                        aria-label="Próximos episódios"
+                        className="flex size-9 items-center justify-center rounded-full border border-white/25 bg-white/10 text-white/80 backdrop-blur-xl transition hover:bg-white/20 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                      >
+                        <ChevronRight className="size-4" aria-hidden />
+                      </button>
+                    </div>
+                  </div>
+                  <div
+                    ref={episodesRowRef}
+                    className="mt-7 flex touch-pan-x snap-x snap-mandatory gap-5 overflow-x-auto overscroll-x-contain pb-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                  >
+                    {[1, 2].map((number, i) => (
+                      <Reveal
+                        key={number}
+                        delay={i * 0.04}
+                        className="w-[min(82vw,25rem)] shrink-0 snap-start"
+                      >
+                        <JubileeVideoFrame number={number} />
+                      </Reveal>
+                    ))}
+                    <div className="flex w-[min(82vw,25rem)] shrink-0 snap-start flex-col justify-center rounded-2xl border border-dashed border-white/30 bg-white/10 p-6 text-white/75 backdrop-blur-xl">
+                      <span className="flex size-11 items-center justify-center rounded-full bg-white/15 text-primary">
+                        <Film className="size-5" aria-hidden />
+                      </span>
+                      <h4 className="mt-4 text-lg font-semibold text-white">
+                        Mais histórias em breve
+                      </h4>
+                      <p className="mt-2 text-sm leading-relaxed">
+                        Novos relatos da comunidade serão adicionados a esta coleção.
+                      </p>
+                    </div>
+                  </div>
+                </section>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
     </>
@@ -280,73 +418,64 @@ function Ave12() {
 
 function JubileeVideoFrame({ number }: { number: number }) {
   const frameRef = useRef<HTMLDivElement>(null);
-  const iframeRef = useRef<HTMLIFrameElement>(null);
   const [isPlaying, setIsPlaying] = useState(false);
-  const videoUrl =
-    number === 1
-      ? "https://www.youtube-nocookie.com/embed/JrCEjg92SbI?controls=0&enablejsapi=1&rel=0&vq=highres&cc_load_policy=0&iv_load_policy=3"
-      : number === 2
-        ? "https://www.youtube-nocookie.com/embed/OlB2q6jWxWk?controls=0&enablejsapi=1&rel=0&vq=highres&cc_load_policy=0&iv_load_policy=3"
-        : undefined;
+  const videoId = number === 1 ? "JrCEjg92SbI" : number === 2 ? "m_FXeehovxY" : undefined;
+  const videoUrl = videoId
+    ? `https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&rel=0`
+    : undefined;
 
   return (
-    <div data-jubilee-video={number} role="group" aria-label={`Quadro do vídeo ${number}`}>
+    <article data-jubilee-video={number} className="group">
       <div
         ref={frameRef}
-        className="relative flex aspect-video flex-col items-center justify-center overflow-hidden rounded-2xl bg-foreground text-sm font-medium text-background [&:fullscreen]:h-screen [&:fullscreen]:w-screen [&:fullscreen]:aspect-auto [&:fullscreen]:rounded-none"
+        className="relative aspect-video overflow-hidden rounded-2xl bg-white/10 [&:fullscreen]:h-screen [&:fullscreen]:w-screen [&:fullscreen]:aspect-auto [&:fullscreen]:rounded-none"
       >
-        {videoUrl ? (
+        {videoUrl && isPlaying ? (
           <iframe
-            ref={iframeRef}
             src={videoUrl}
-            title={`Vídeo ${number} do documentário`}
-            className="pointer-events-none size-full border-0 bg-black"
+            title={`Parte ${number} do documentário Memórias do Jubileu`}
+            className="size-full border-0 bg-black"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
             referrerPolicy="strict-origin-when-cross-origin"
             allowFullScreen
           />
+        ) : videoId ? (
+          <>
+            <img
+              src={`https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`}
+              alt=""
+              loading="lazy"
+              className="size-full object-cover transition duration-500 group-hover:scale-105"
+            />
+            <div className="absolute inset-0 bg-black/35 transition group-hover:bg-black/20" />
+            <button
+              type="button"
+              onClick={() => setIsPlaying(true)}
+              className="absolute inset-0 flex items-center justify-center focus-visible:outline-2 focus-visible:outline-white"
+              aria-label={`Reproduzir parte ${number} do documentário`}
+            >
+              <span className="flex size-14 items-center justify-center rounded-full bg-white text-black shadow-lg transition group-hover:scale-110">
+                <Play className="ml-1 size-6 fill-current" aria-hidden />
+              </span>
+            </button>
+          </>
         ) : (
-          <div className="flex items-center gap-2">
-            <Play className="size-5 fill-current" aria-hidden />
+          <div className="flex size-full items-center justify-center text-sm text-white/70">
             Vídeo {number}
           </div>
         )}
       </div>
-      <div className="mt-2 flex items-center justify-between gap-3 text-xs text-foreground">
-        {videoUrl && (
-          <button
-            type="button"
-            onClick={() => {
-              const nextIsPlaying = !isPlaying;
-              iframeRef.current?.contentWindow?.postMessage(
-                JSON.stringify({
-                  event: "command",
-                  func: nextIsPlaying ? "playVideo" : "pauseVideo",
-                  args: [],
-                }),
-                "https://www.youtube-nocookie.com",
-              );
-              setIsPlaying(nextIsPlaying);
-            }}
-            aria-label={isPlaying ? "Pausar vídeo" : "Reproduzir vídeo"}
-            className="inline-flex size-9 items-center justify-center rounded-lg border border-border hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-          >
-            {isPlaying ? (
-              <Pause className="size-4" aria-hidden />
-            ) : (
-              <Play className="size-4 fill-current" aria-hidden />
-            )}
-          </button>
-        )}
+      <div className="flex items-center justify-between gap-3 px-1 pt-3">
+        <h4 className="text-base font-semibold text-white">Ep.{String(number).padStart(2, "0")}</h4>
         <button
           type="button"
           onClick={() => void frameRef.current?.requestFullscreen()}
-          aria-label={`Assistir vídeo ${number} em tela cheia`}
-          className="inline-flex size-9 items-center justify-center rounded-lg border border-border hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          aria-label={`Assistir parte ${number} em tela cheia`}
+          className="inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-white/20 text-white/80 transition hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
         >
           <Maximize className="size-4" aria-hidden />
         </button>
       </div>
-    </div>
+    </article>
   );
 }

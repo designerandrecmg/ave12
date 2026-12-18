@@ -132,6 +132,8 @@ VALUES (
 
 Use um `slug` único para cada notícia. A categoria define os filtros e também prioriza notícias do mesmo tema em “Leia também”.
 
+Para adicionar links dentro de um parágrafo, use Markdown no campo `body`, por exemplo: `[Inscreva-se](https://exemplo.com/inscricao)`. Links internos também são aceitos, como `[Horários](/horarios)`. URLs externas precisam começar com `http://` ou `https://`; links com outros esquemas não são renderizados como links.
+
 ## Conteúdos gratuitos de catequese
 
 A página Centro Catequético exibe resumos gratuitos sobre fundamentos da catequese, Bíblia, Jesus Cristo, sacramentos, oração e liturgia; leituras gratuitas do Vaticano; e links oficiais de formação da CNBB e de evangelização do A12. A página da CNBB sobre o Documento 107 também disponibiliza slides gratuitos, enquanto a edição integral do documento pode ter condições próprias de acesso. O endpoint público `GET /api/catequese` retorna esses dados em JSON, no formato `{ "data": { "contents": [...], "books": [...], "sources": [...] } }`. Os conteúdos ficam em `src/data/site.ts`.

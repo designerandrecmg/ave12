@@ -1,5 +1,6 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ArrowLeft, Share2 } from "lucide-react";
+import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { NewsImage } from "@/components/site/NewsImage";
 import { fetchNews, fetchNewsBySlug } from "@/lib/content";
@@ -85,7 +86,7 @@ function Post() {
 
         <div className="mt-10 space-y-5 text-lg leading-relaxed text-muted-foreground">
           {post.body.map((paragraph) => (
-            <p key={paragraph}>{paragraph}</p>
+            <p key={paragraph}>{renderNewsParagraph(paragraph)}</p>
           ))}
         </div>
 
@@ -121,4 +122,33 @@ function Post() {
       </div>
     </article>
   );
+}
+
+function renderNewsParagraph(paragraph: string): ReactNode {
+  const linkPattern = /\[([^\]]+)\]\((https?:\/\/[^\s)]+|\/(?!\/)[^\s)]*)\)/gi;
+  const content: ReactNode[] = [];
+  let lastIndex = 0;
+  let match: RegExpExecArray | null;
+
+  while ((match = linkPattern.exec(paragraph)) !== null) {
+    const [markdown, label, href] = match;
+    const external = /^https?:\/\//i.test(href);
+
+    content.push(paragraph.slice(lastIndex, match.index));
+    content.push(
+      <a
+        key={`${match.index}-${href}`}
+        href={href}
+        target={external ? "_blank" : undefined}
+        rel={external ? "noopener noreferrer" : undefined}
+        className="font-medium text-primary underline decoration-primary/40 underline-offset-4 transition hover:decoration-primary focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+      >
+        {label}
+      </a>,
+    );
+    lastIndex = match.index + markdown.length;
+  }
+
+  content.push(paragraph.slice(lastIndex));
+  return content;
 }

@@ -8,6 +8,7 @@ import {
   CloudSun,
   ExternalLink,
   Facebook,
+  Film,
   Instagram,
   Link2,
   MapPin,
@@ -39,6 +40,7 @@ import heroImg from "@/assets/hero-igreja.jpeg";
 import interiorImg from "@/assets/interior-igreja.jpeg";
 import comunidadeImg from "@/assets/comunidade.jpg";
 import paroquiaLogo from "@/assets/PAROQUIA.svg";
+import jubileeMemoriesLogo from "@/assets/IMG LOGO AND MEMORIA.svg";
 
 export const Route = createFileRoute("/")({
   loader: async () => ({
@@ -1057,8 +1059,104 @@ function Home() {
                     </Reveal>
                   );
                 })}
-                {group.cards.some((card) => card.title === "Localização") && (
-                  <MaringaWeather />
+                {group.cards.some((card) => card.title === "Localização") && <MaringaWeather />}
+                {group.title === "Informações e serviços" && (
+                  <Reveal delay={group.cards.length * 0.05} className="sm:col-span-2 lg:col-span-3">
+                    <div className="overflow-hidden rounded-3xl border border-white/25 bg-gradient-to-br from-[#5b3928] via-[#34241b] to-[#17110d] text-white shadow-xl">
+                      <a
+                        href="/ave12#jubilee-videos"
+                        className="group relative block p-4 focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-white sm:p-6"
+                      >
+                        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_12%_0%,rgba(255,224,184,0.28),transparent_55%)]" />
+                        <div className="relative grid gap-5 md:grid-cols-[minmax(15rem,0.8fr)_minmax(0,1.2fr)]">
+                          <div className="flex min-h-40 items-center justify-center overflow-hidden rounded-2xl border border-white/25 bg-white/10 p-5 shadow-lg backdrop-blur-xl sm:min-h-48">
+                            <img
+                              src={jubileeMemoriesLogo}
+                              alt=""
+                              className="max-h-36 w-full object-contain transition duration-500 group-hover:scale-105 sm:max-h-40"
+                            />
+                          </div>
+                          <div className="flex flex-col items-start justify-center py-2">
+                            <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-1 text-xs font-medium text-white/85 backdrop-blur-xl">
+                              <Film className="size-3.5 text-primary" aria-hidden />
+                              Documentário do Jubileu
+                            </span>
+                            <h4 className="mt-3 text-2xl font-semibold sm:text-3xl">
+                              Memórias do Jubileu
+                            </h4>
+                            <p className="mt-2 max-w-xl text-sm leading-relaxed text-white/75">
+                              Uma história de fé e comunidade. Acesse os episódios do documentário
+                              comemorativo dos 25 anos da paróquia.
+                            </p>
+                            <span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-white">
+                              Assistir episódios
+                              <ArrowRight
+                                className="size-4 transition-transform group-hover:translate-x-1"
+                                aria-hidden
+                              />
+                            </span>
+                          </div>
+                        </div>
+                      </a>
+
+                      <div className="border-t border-white/15 bg-black/10 p-4 sm:p-6">
+                        <h5 className="text-sm font-semibold tracking-[0.14em] text-white/90 uppercase">
+                          Ficha técnica
+                        </h5>
+                        <dl className="mt-4 grid gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
+                          <div className="sm:col-span-2 lg:col-span-3">
+                            <dt className="text-xs font-semibold tracking-wide text-white/55 uppercase">
+                              Título
+                            </dt>
+                            <dd className="mt-1 text-sm leading-relaxed text-white/85">
+                              Memórias do Jubileu – O que a nossa comunidade guarda no coração
+                            </dd>
+                          </div>
+                          <div>
+                            <dt className="text-xs font-semibold tracking-wide text-white/55 uppercase">
+                              Idealização e criação
+                            </dt>
+                            <dd className="mt-1 text-sm leading-relaxed text-white/85">
+                              André Luís
+                            </dd>
+                          </div>
+                          <div>
+                            <dt className="text-xs font-semibold tracking-wide text-white/55 uppercase">
+                              Produção
+                            </dt>
+                            <dd className="mt-1 text-sm leading-relaxed text-white/85">
+                              Nostra Produzione e PASCOM – Paróquia Nossa Senhora Aparecida
+                            </dd>
+                          </div>
+                          <div>
+                            <dt className="text-xs font-semibold tracking-wide text-white/55 uppercase">
+                              Realização
+                            </dt>
+                            <dd className="mt-1 text-sm leading-relaxed text-white/85">
+                              Paróquia Nossa Senhora Aparecida
+                            </dd>
+                          </div>
+                          <div>
+                            <dt className="text-xs font-semibold tracking-wide text-white/55 uppercase">
+                              Local
+                            </dt>
+                            <dd className="mt-1 text-sm leading-relaxed text-white/85">
+                              Paróquia Nossa Senhora Aparecida, Vila Esperança, Maringá – Paraná,
+                              Brasil
+                            </dd>
+                          </div>
+                          <div className="sm:col-span-2 lg:col-span-2">
+                            <dt className="text-xs font-semibold tracking-wide text-white/55 uppercase">
+                              Projeto especial
+                            </dt>
+                            <dd className="mt-1 text-sm leading-relaxed text-white/85">
+                              Jubileu de Prata – 25 anos da Paróquia Nossa Senhora Aparecida.
+                            </dd>
+                          </div>
+                        </dl>
+                      </div>
+                    </div>
+                  </Reveal>
                 )}
               </div>
             </div>
@@ -1154,11 +1252,19 @@ function Home() {
               <figure className="surface-card p-7">
                 <Quote className="size-6 text-primary" aria-hidden />
                 <blockquote className="mt-4 text-base leading-relaxed text-foreground">
-                  “Nossa Senhora Aparecida nos ensina que a fé se encontra também nas águas turvas
-                  do cotidiano. Que esta paróquia seja sempre uma casa de acolhida para todos.”
+                  “A igreja não é apenas um lugar ao qual se vai para rezar, mas uma família da qual
+                  se participa, uma missão que se abraça e uma obra que se constrói conjuntamente”
                 </blockquote>
                 <figcaption className="mt-5 text-sm text-muted-foreground">
-                  Pároco — Paróquia Nossa Senhora Aparecida
+                  <span className="block">Padre Valter Antonio Brandão</span>
+                  <a
+                    href="https://drive.google.com/file/d/1bbn4myk-W21d7NvBwTjKp04LHWXXUv5_/view?utm_source=ig&utm_medium=social&utm_content=link_in_bio&fbclid=PAb21jcAWNBYNleHRuA2FlbQIxMQBwZG9mAnNydGMGYXBwX2lkDzU2NzA2NzM0MzM1MjQyNwABpyj-KayFzd7TaQIvPD7hIST6ZSYbBcweEXVEm1a-2Ehv6CF_CmjFZN5ltoCJ_aem_yhxWeT8aE8FBRL2j5DWlzw"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-2 inline-flex items-center gap-1 text-primary underline-offset-4 hover:underline"
+                  >
+                    Fonte <ExternalLink className="size-3.5" aria-hidden />
+                  </a>
                 </figcaption>
               </figure>
             </Reveal>
@@ -1185,6 +1291,15 @@ function Home() {
                 <div className="mt-9 flex flex-wrap justify-center gap-3">
                   <Button asChild size="lg" variant="secondary" className="rounded-full">
                     <Link to="/ave12">Conhecer o Jubileu de Prata</Link>
+                  </Button>
+                  <Button
+                    asChild
+                    size="lg"
+                    className="rounded-full bg-[#d6aa54] text-[#24190b] shadow-[0_8px_24px_rgba(214,170,84,0.24)] hover:bg-[#e2bd73]"
+                  >
+                    <a href="/ave12#jubilee-videos">
+                      Documentário do Jubileu <Film className="size-4" aria-hidden />
+                    </a>
                   </Button>
                   <Button
                     asChild
