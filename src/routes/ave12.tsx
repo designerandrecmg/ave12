@@ -385,7 +385,7 @@ function Ave12() {
                     ref={episodesRowRef}
                     className="mt-7 flex touch-pan-x snap-x snap-mandatory gap-5 overflow-x-auto overscroll-x-contain pb-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
                   >
-                    {[1, 2].map((number, i) => (
+                    {[1, 2, 3].map((number, i) => (
                       <Reveal
                         key={number}
                         delay={i * 0.04}
@@ -419,7 +419,14 @@ function Ave12() {
 function JubileeVideoFrame({ number }: { number: number }) {
   const frameRef = useRef<HTMLDivElement>(null);
   const [isPlaying, setIsPlaying] = useState(false);
-  const videoId = number === 1 ? "JrCEjg92SbI" : number === 2 ? "m_FXeehovxY" : undefined;
+  const videoId =
+    number === 1
+      ? "JrCEjg92SbI"
+      : number === 2
+        ? "m_FXeehovxY"
+        : number === 3
+          ? "Z846Bwi0ItE"
+          : undefined;
   const videoUrl = videoId
     ? `https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&rel=0`
     : undefined;
