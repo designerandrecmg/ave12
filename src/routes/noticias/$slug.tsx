@@ -1,4 +1,6 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createIsomorphicFn } from "@tanstack/react-start";
+import { getRequestUrl } from "@tanstack/react-start/server";
 import { ArrowLeft, Share2 } from "lucide-react";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
@@ -7,7 +9,9 @@ import { fetchNews, fetchNewsBySlug } from "@/lib/content";
 import { formatDate, type NewsPost } from "@/data/site";
 import { getNewsImage } from "@/lib/news-image";
 
-const siteUrl = "https://linkbio-pnsa-mga.vercel.app";
+const getOrigin = createIsomorphicFn()
+  .server(() => getRequestUrl().origin)
+  .client(() => window.location.origin);
 
 export const Route = createFileRoute("/noticias/$slug")({
   loader: async ({ params }) => {
@@ -21,10 +25,11 @@ export const Route = createFileRoute("/noticias/$slug")({
     return { post, related };
   },
   component: Post,
-  head: ({ params, loaderData }) => {
+  head: async ({ params, loaderData }) => {
     const post = loaderData?.post;
-    const articleUrl = new URL(`/noticias/${params.slug}`, siteUrl).href;
-    const imageUrl = post ? new URL(getNewsImage(post), siteUrl).href : undefined;
+    const origin = getOrigin();
+    const articleUrl = new URL(`/noticias/${params.slug}`, origin).href;
+    const imageUrl = post ? new URL(getNewsImage(post), origin).href : undefined;
 
     return {
       meta: [
