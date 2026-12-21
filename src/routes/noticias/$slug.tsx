@@ -5,6 +5,9 @@ import { Button } from "@/components/ui/button";
 import { NewsImage } from "@/components/site/NewsImage";
 import { fetchNews, fetchNewsBySlug } from "@/lib/content";
 import { formatDate, type NewsPost } from "@/data/site";
+import { getNewsImage } from "@/lib/news-image";
+
+const siteUrl = "https://linkbio-pnsa-mga.vercel.app";
 
 export const Route = createFileRoute("/noticias/$slug")({
   loader: async ({ params }) => {
@@ -20,6 +23,9 @@ export const Route = createFileRoute("/noticias/$slug")({
   component: Post,
   head: ({ params, loaderData }) => {
     const post = loaderData?.post;
+    const articleUrl = new URL(`/noticias/${params.slug}`, siteUrl).href;
+    const imageUrl = post ? new URL(getNewsImage(post), siteUrl).href : undefined;
+
     return {
       meta: [
         { title: post ? `${post.title} — Notícias` : "Notícia" },
@@ -27,9 +33,15 @@ export const Route = createFileRoute("/noticias/$slug")({
         { property: "og:title", content: post?.title ?? "Notícia" },
         { property: "og:description", content: post?.excerpt ?? "" },
         { property: "og:type", content: "article" },
-        { property: "og:url", content: `/noticias/${params.slug}` },
+        { property: "og:url", content: articleUrl },
+        ...(imageUrl
+          ? [
+              { property: "og:image", content: imageUrl },
+              { property: "og:image:alt", content: post?.title ?? "Imagem da notícia" },
+            ]
+          : []),
       ],
-      links: [{ rel: "canonical", href: `/noticias/${params.slug}` }],
+      links: [{ rel: "canonical", href: articleUrl }],
       scripts: post
         ? [
             {
