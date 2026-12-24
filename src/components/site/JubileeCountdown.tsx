@@ -80,8 +80,12 @@ export function JubileeCountdown({ variant = "home" }: JubileeCountdownProps) {
 
     try {
       const days = countdown?.days ?? 0;
+      const bannerResponse = await fetch(jubileeBanner);
+      if (!bannerResponse.ok) throw new Error("Não foi possível carregar o banner.");
+      const bannerBlob = await bannerResponse.blob();
+      const bannerUrl = URL.createObjectURL(bannerBlob);
       const banner = new Image();
-      banner.src = jubileeBanner;
+      banner.src = bannerUrl;
       await banner.decode();
 
       const canvas = document.createElement("canvas");
@@ -91,6 +95,7 @@ export function JubileeCountdown({ variant = "home" }: JubileeCountdownProps) {
       if (!context) throw new Error("Não foi possível criar a imagem.");
 
       context.drawImage(banner, 0, 0, canvas.width, canvas.height);
+      URL.revokeObjectURL(bannerUrl);
 
       const number = String(days).padStart(2, "0");
       const box = { x: 67, y: 1218, width: 306, height: 164 };
@@ -123,10 +128,14 @@ export function JubileeCountdown({ variant = "home" }: JubileeCountdownProps) {
         url: shareUrl,
       };
 
-      if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
+      const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+      if (
+        isMobile &&
+        navigator.share &&
+        navigator.canShare &&
+        navigator.canShare({ files: [file] })
+      ) {
         await navigator.share({ ...shareData, files: [file] });
-      } else if (navigator.share) {
-        await navigator.share(shareData);
       } else {
         const downloadUrl = URL.createObjectURL(blob);
         const link = document.createElement("a");
@@ -134,8 +143,10 @@ export function JubileeCountdown({ variant = "home" }: JubileeCountdownProps) {
         link.download = file.name;
         document.body.appendChild(link);
         link.click();
-        link.remove();
-        URL.revokeObjectURL(downloadUrl);
+        window.setTimeout(() => {
+          link.remove();
+          URL.revokeObjectURL(downloadUrl);
+        }, 1000);
       }
     } catch (shareError) {
       if (shareError instanceof DOMException && shareError.name === "AbortError") return;
@@ -153,7 +164,11 @@ export function JubileeCountdown({ variant = "home" }: JubileeCountdownProps) {
       className={className}
     >
       <Share2 className="size-4" aria-hidden />
-      {isSharing ? "Preparando..." : "Compartilhar contagem"}
+      {isSharing
+        ? "Preparando..."
+        : variant === "page"
+          ? "Baixar contagem"
+          : "Compartilhar contagem"}
     </button>
   );
 
