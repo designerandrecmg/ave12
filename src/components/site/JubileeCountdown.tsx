@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { Share2 } from "lucide-react";
+import jubileeBanner from "@/assets/BANNER EM FRENTE A IGREJA.svg";
 
 type CountdownResponse = {
   targetDate: string;
@@ -19,6 +21,7 @@ export function JubileeCountdown({ variant = "home" }: JubileeCountdownProps) {
   const [countdown, setCountdown] = useState<CountdownResponse["remaining"] | null>(null);
   const [targetDate, setTargetDate] = useState("2027-01-26");
   const [error, setError] = useState<string | null>(null);
+  const [isSharing, setIsSharing] = useState(false);
 
   useEffect(() => {
     let remainingMilliseconds = 0;
@@ -71,6 +74,89 @@ export function JubileeCountdown({ variant = "home" }: JubileeCountdownProps) {
     { value: countdown?.seconds ?? 0, label: "Segundos" },
   ];
 
+  const shareCountdown = async () => {
+    if (isSharing) return;
+    setIsSharing(true);
+
+    try {
+      const days = countdown?.days ?? 0;
+      const banner = new Image();
+      banner.src = jubileeBanner;
+      await banner.decode();
+
+      const canvas = document.createElement("canvas");
+      canvas.width = 810;
+      canvas.height = 1440;
+      const context = canvas.getContext("2d");
+      if (!context) throw new Error("Não foi possível criar a imagem.");
+
+      context.drawImage(banner, 0, 0, canvas.width, canvas.height);
+
+      const number = String(days).padStart(2, "0");
+      const box = { x: 67, y: 1218, width: 306, height: 164 };
+      const maximumFontSize = 150;
+      let fontSize = maximumFontSize;
+      context.textAlign = "center";
+      context.textBaseline = "middle";
+      context.fillStyle = "#003ba5";
+      context.font = `900 ${fontSize}px "Arial Narrow", Arial, sans-serif`;
+
+      while (context.measureText(number).width > box.width - 24 && fontSize > 80) {
+        fontSize -= 10;
+        context.font = `900 ${fontSize}px "Arial Narrow", Arial, sans-serif`;
+      }
+
+      context.fillText(number, box.x + box.width / 2, box.y + box.height / 2);
+
+      const blob = await new Promise<Blob>((resolve, reject) => {
+        canvas.toBlob((result) => {
+          if (result) resolve(result);
+          else reject(new Error("Não foi possível gerar a imagem."));
+        }, "image/png");
+      });
+
+      const file = new File([blob], `faltam-${days}-dias.png`, { type: "image/png" });
+      const shareUrl = `${window.location.origin}/ave12`;
+      const shareData: ShareData = {
+        title: "Jubileu de Prata",
+        text: `Faltam ${days} dias para o Jubileu de Prata da Paróquia Nossa Senhora Aparecida.`,
+        url: shareUrl,
+      };
+
+      if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
+        await navigator.share({ ...shareData, files: [file] });
+      } else if (navigator.share) {
+        await navigator.share(shareData);
+      } else {
+        const downloadUrl = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = downloadUrl;
+        link.download = file.name;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(downloadUrl);
+      }
+    } catch (shareError) {
+      if (shareError instanceof DOMException && shareError.name === "AbortError") return;
+      console.error("Não foi possível compartilhar a contagem do Jubileu.", shareError);
+    } finally {
+      setIsSharing(false);
+    }
+  };
+
+  const shareButton = (className: string) => (
+    <button
+      type="button"
+      onClick={() => void shareCountdown()}
+      disabled={isSharing || !countdown}
+      className={className}
+    >
+      <Share2 className="size-4" aria-hidden />
+      {isSharing ? "Preparando..." : "Compartilhar contagem"}
+    </button>
+  );
+
   if (error) {
     return (
       <p
@@ -112,6 +198,9 @@ export function JubileeCountdown({ variant = "home" }: JubileeCountdownProps) {
             </div>
           ))}
         </div>
+        {shareButton(
+          "mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#08364c] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#0b4b67] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#08364c] disabled:cursor-wait disabled:opacity-70",
+        )}
       </div>
     );
   }
