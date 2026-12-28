@@ -1,7 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import {
-  BadgeCheck,
   Check,
   HeartHandshake,
   Minus,
@@ -25,7 +24,7 @@ export const Route = createFileRoute("/camisetas")({
       {
         name: "description",
         content:
-          "Camiseta oficial da campanha Jubileu de Prata: tecido premium e compra pelo WhatsApp da secretaria da paróquia.",
+          "Camiseta da campanha Jubileu de Prata: consulte tamanhos e faça seu pedido pelo WhatsApp da secretaria paroquial.",
       },
       { property: "og:title", content: "Camiseta Oficial Jubileu de Prata" },
       { property: "og:description", content: "Vista a camisa da nossa comunidade." },
@@ -42,10 +41,11 @@ function Camisetas() {
   const [sizeCategory, setSizeCategory] = useState("Adulto");
   const [selectedModel, setSelectedModel] = useState("Tradicional");
   const [selectedSize, setSelectedSize] = useState("M");
+  const [selectedPayment, setSelectedPayment] = useState("Pix");
   const [quantity, setQuantity] = useState(1);
   const unitPrice = 35;
   const total = unitPrice * quantity;
-  const purchaseMessage = `Olá! Quero comprar ${quantity} camiseta${quantity > 1 ? "s" : ""} do Jubileu de Prata, modelo ${selectedModel}, tamanho ${sizeCategory === "Infantil" ? "infantil " : ""}${selectedSize}, no valor total de R$ ${total.toFixed(2).replace(".", ",")}.`;
+  const purchaseMessage = `Olá! Quero comprar ${quantity} camiseta${quantity > 1 ? "s" : ""} do Jubileu de Prata, modelo ${selectedModel}, tamanho ${sizeCategory === "Infantil" ? "infantil " : ""}${selectedSize}, forma de pagamento: ${selectedPayment}, no valor total de R$ ${total.toFixed(2).replace(".", ",")}.`;
 
   return (
     <>
@@ -59,9 +59,6 @@ function Camisetas() {
         <div className="container-page grid items-start gap-10 lg:grid-cols-[minmax(0,1.08fr)_minmax(22rem,.92fr)] lg:gap-16">
           <Reveal className="lg:sticky lg:top-28">
             <div className="relative overflow-hidden rounded-[2rem] border border-primary/10 bg-[radial-gradient(circle_at_50%_25%,#ffffff_0%,#edf9fd_58%,#d9f1f8_100%)] p-5 shadow-[0_24px_70px_rgba(45,179,223,.16)] sm:p-8">
-              <div className="absolute left-5 top-5 z-10 rounded-full bg-black px-4 py-2 text-xs font-semibold tracking-[0.14em] text-white uppercase sm:left-8 sm:top-8">
-                Edição 2026
-              </div>
               <img
                 src={camisetaImg}
                 alt="Camiseta oficial Jubileu de Prata da Paróquia Nossa Senhora Aparecida"
@@ -69,10 +66,6 @@ function Camisetas() {
                 height={1200}
                 className="aspect-square w-full object-contain drop-shadow-[0_28px_25px_rgba(0,0,0,.16)]"
               />
-              <div className="absolute right-5 bottom-5 flex items-center gap-2 rounded-full border border-white/80 bg-white/85 px-4 py-2 text-xs font-semibold text-black shadow-lg backdrop-blur sm:right-8 sm:bottom-8">
-                <BadgeCheck className="size-4 text-primary" aria-hidden />
-                Produto oficial
-              </div>
             </div>
           </Reveal>
 
@@ -99,6 +92,27 @@ function Camisetas() {
               </span>
             </div>
 
+            <div className="mt-5 rounded-2xl border border-border bg-surface p-4">
+              <p className="text-sm font-semibold">Escolha a forma de pagamento</p>
+              <div className="mt-3 grid grid-cols-2 gap-2">
+                {["Pix", "Cartão de crédito", "Débito", "Dinheiro"].map((payment) => (
+                  <button
+                    key={payment}
+                    type="button"
+                    aria-pressed={selectedPayment === payment}
+                    onClick={() => setSelectedPayment(payment)}
+                    className={`min-h-11 rounded-xl border px-3 py-2 text-sm font-medium transition ${
+                      selectedPayment === payment
+                        ? "border-primary bg-primary text-primary-foreground"
+                        : "border-border bg-background hover:border-primary/50"
+                    }`}
+                  >
+                    {payment}
+                  </button>
+                ))}
+              </div>
+            </div>
+
             <div className="mt-7">
               <p className="text-sm font-semibold">Escolha o modelo</p>
               <div className="mt-3 grid grid-cols-2 gap-3">
@@ -123,7 +137,10 @@ function Camisetas() {
             <div className="mt-7">
               <div className="flex items-center justify-between">
                 <p className="text-sm font-semibold">Escolha o tamanho</p>
-                <Ruler className="size-4 text-muted-foreground" aria-hidden />
+                <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                  <Ruler className="size-4" aria-hidden />
+                  Para {selectedModel}
+                </span>
               </div>
               <div className="mt-3 grid grid-cols-2 gap-3">
                 {["Adulto", "Infantil"].map((category) => (
@@ -217,7 +234,7 @@ function Camisetas() {
               A disponibilidade será confirmada pela secretaria paroquial pelo WhatsApp oficial.
             </p>
 
-            <div className="mt-8 grid gap-3 sm:grid-cols-3">
+            <div className="mt-8 grid gap-3 sm:grid-cols-2">
               <div className="rounded-2xl border border-border bg-surface p-4">
                 <PackageCheck className="size-5 text-primary" aria-hidden />
                 <p className="mt-3 text-xs text-muted-foreground">Disponibilidade</p>
@@ -227,11 +244,6 @@ function Camisetas() {
                 <Store className="size-5 text-primary" aria-hidden />
                 <p className="mt-3 text-xs text-muted-foreground">Entrega</p>
                 <p className="mt-1 text-sm font-semibold">Retirada na secretaria</p>
-              </div>
-              <div className="rounded-2xl border border-border bg-surface p-4">
-                <BadgeCheck className="size-5 text-primary" aria-hidden />
-                <p className="mt-3 text-xs text-muted-foreground">Garantia</p>
-                <p className="mt-1 text-sm font-semibold">Produto oficial</p>
               </div>
             </div>
           </Reveal>
