@@ -1,5 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { MessageCircle } from "lucide-react";
+import { useState } from "react";
+import {
+  BadgeCheck,
+  Check,
+  HeartHandshake,
+  Minus,
+  PackageCheck,
+  Plus,
+  Ruler,
+  ShoppingBag,
+  Store,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageHero } from "@/components/site/Section";
 import { Reveal } from "@/components/site/Reveal";
@@ -26,56 +37,204 @@ export const Route = createFileRoute("/camisetas")({
 });
 
 function Camisetas() {
+  const adultSizes = ["P", "M", "G", "GG", "XG"];
+  const childSizes = ["06", "08", "10"];
+  const [sizeCategory, setSizeCategory] = useState("Adulto");
+  const [selectedModel, setSelectedModel] = useState("Tradicional");
+  const [selectedSize, setSelectedSize] = useState("M");
+  const [quantity, setQuantity] = useState(1);
+  const unitPrice = 35;
+  const total = unitPrice * quantity;
+  const purchaseMessage = `Olá! Quero comprar ${quantity} camiseta${quantity > 1 ? "s" : ""} do Jubileu de Prata, modelo ${selectedModel}, tamanho ${sizeCategory === "Infantil" ? "infantil " : ""}${selectedSize}, no valor total de R$ ${total.toFixed(2).replace(".", ",")}.`;
+
   return (
     <>
       <PageHero
         eyebrow="Venda pela secretaria"
         title="Camiseta Jubileu de Prata"
-        description="Vista a camisa da nossa comunidade e ajude a sustentar a missão da paróquia."
+        description="Vista uma peça da nossa história e participe do 25º aniversário da Paróquia Nossa Senhora Aparecida."
       />
 
       <section className="section-y">
-        <div className="container-page grid items-start gap-14 lg:grid-cols-2">
-          <Reveal>
-            <div className="surface-card overflow-hidden">
+        <div className="container-page grid items-start gap-10 lg:grid-cols-[minmax(0,1.08fr)_minmax(22rem,.92fr)] lg:gap-16">
+          <Reveal className="lg:sticky lg:top-28">
+            <div className="relative overflow-hidden rounded-[2rem] border border-primary/10 bg-[radial-gradient(circle_at_50%_25%,#ffffff_0%,#edf9fd_58%,#d9f1f8_100%)] p-5 shadow-[0_24px_70px_rgba(45,179,223,.16)] sm:p-8">
+              <div className="absolute left-5 top-5 z-10 rounded-full bg-black px-4 py-2 text-xs font-semibold tracking-[0.14em] text-white uppercase sm:left-8 sm:top-8">
+                Edição 2026
+              </div>
               <img
                 src={camisetaImg}
                 alt="Camiseta oficial Jubileu de Prata da Paróquia Nossa Senhora Aparecida"
-                loading="lazy"
                 width={1200}
                 height={1200}
-                className="aspect-square w-full object-cover"
+                className="aspect-square w-full object-contain drop-shadow-[0_28px_25px_rgba(0,0,0,.16)]"
               />
+              <div className="absolute right-5 bottom-5 flex items-center gap-2 rounded-full border border-white/80 bg-white/85 px-4 py-2 text-xs font-semibold text-black shadow-lg backdrop-blur sm:right-8 sm:bottom-8">
+                <BadgeCheck className="size-4 text-primary" aria-hidden />
+                Produto oficial
+              </div>
             </div>
           </Reveal>
 
-          <div>
-            <span className="text-xs font-semibold tracking-[0.16em] text-primary uppercase">
-              Edição 2026
-            </span>
-            <h2 className="mt-3 text-3xl font-semibold md:text-4xl">
+          <Reveal delay={0.08}>
+            <div className="flex items-center gap-2 text-xs font-semibold tracking-[0.16em] text-primary uppercase">
+              <HeartHandshake className="size-4" aria-hidden />
+              Campanha Jubileu de Prata
+            </div>
+            <h2 className="mt-4 text-3xl font-semibold md:text-5xl">
               Camiseta oficial da campanha
             </h2>
-            <p className="mt-4 text-base leading-relaxed text-muted-foreground">
-              Produzida em algodão premium, com a identidade visual da campanha Jubileu de Prata.
-              Disponível nos tamanhos infantil ao XG, com estoque limitado por lote.
+            <p className="mt-5 text-base leading-relaxed text-muted-foreground md:text-lg">
+              Confeccionada em tecido macio e confortável, com a identidade visual do Jubileu de Prata.
+              Uma lembrança especial para celebrar os 25 anos da nossa comunidade.
             </p>
 
-            <p className="mt-8 text-4xl font-semibold text-gradient">R$ 35,00</p>
+            <div className="mt-7 flex items-end justify-between border-b border-border pb-7">
+              <div>
+                <p className="text-sm text-muted-foreground">Valor unitário</p>
+                <p className="mt-1 text-4xl font-semibold text-gradient">R$ 35,00</p>
+              </div>
+              <span className="rounded-full bg-accent px-3 py-1.5 text-xs font-semibold text-primary">
+                Pagamento na secretaria
+              </span>
+            </div>
 
-            <Button asChild size="lg" className="mt-10 w-full rounded-full sm:w-auto">
+            <div className="mt-7">
+              <p className="text-sm font-semibold">Escolha o modelo</p>
+              <div className="mt-3 grid grid-cols-2 gap-3">
+                {["Tradicional", "Babylook"].map((model) => (
+                  <button
+                    key={model}
+                    type="button"
+                    aria-pressed={selectedModel === model}
+                    onClick={() => setSelectedModel(model)}
+                    className={`h-12 rounded-xl border text-sm font-semibold transition ${
+                      selectedModel === model
+                        ? "border-primary bg-primary text-primary-foreground shadow-[0_8px_24px_rgba(45,179,223,.24)]"
+                        : "border-border bg-background hover:border-primary/50"
+                    }`}
+                  >
+                    {model}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="mt-7">
+              <div className="flex items-center justify-between">
+                <p className="text-sm font-semibold">Escolha o tamanho</p>
+                <Ruler className="size-4 text-muted-foreground" aria-hidden />
+              </div>
+              <div className="mt-3 grid grid-cols-2 gap-3">
+                {["Adulto", "Infantil"].map((category) => (
+                  <button
+                    key={category}
+                    type="button"
+                    aria-pressed={sizeCategory === category}
+                    onClick={() => {
+                      setSizeCategory(category);
+                      setSelectedSize(category === "Adulto" ? "M" : "08");
+                    }}
+                    className={`h-11 rounded-xl border text-sm font-semibold transition ${
+                      sizeCategory === category
+                        ? "border-primary bg-primary text-primary-foreground shadow-[0_8px_24px_rgba(45,179,223,.24)]"
+                        : "border-border bg-background hover:border-primary/50"
+                    }`}
+                  >
+                    {category}
+                  </button>
+                ))}
+              </div>
+              <div
+                className={`mt-3 grid gap-2 ${sizeCategory === "Adulto" ? "grid-cols-5" : "grid-cols-3"}`}
+              >
+                {(sizeCategory === "Adulto" ? adultSizes : childSizes).map((size) => (
+                  <button
+                    key={size}
+                    type="button"
+                    aria-pressed={selectedSize === size}
+                    onClick={() => setSelectedSize(size)}
+                    className={`relative h-12 rounded-xl border text-sm font-semibold transition ${
+                      selectedSize === size
+                        ? "border-primary bg-primary text-primary-foreground shadow-[0_8px_24px_rgba(45,179,223,.24)]"
+                        : "border-border bg-background hover:border-primary/50"
+                    }`}
+                  >
+                    {size}
+                    {selectedSize === size ? (
+                      <span className="absolute -right-1 -top-1 flex size-4 items-center justify-center rounded-full bg-black text-white">
+                        <Check className="size-2.5" strokeWidth={3} aria-hidden />
+                      </span>
+                    ) : null}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="mt-6">
+              <p className="text-sm font-semibold">Quantidade</p>
+              <div className="mt-3 flex items-center gap-3">
+                <div className="flex h-12 items-center rounded-xl border border-border bg-background p-1">
+                  <button
+                    type="button"
+                    aria-label="Diminuir quantidade"
+                    disabled={quantity === 1}
+                    onClick={() => setQuantity((value) => Math.max(1, value - 1))}
+                    className="flex size-10 items-center justify-center rounded-lg text-muted-foreground transition hover:bg-accent disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    <Minus className="size-4" aria-hidden />
+                  </button>
+                  <span className="w-10 text-center text-sm font-semibold" aria-live="polite">
+                    {quantity}
+                  </span>
+                  <button
+                    type="button"
+                    aria-label="Aumentar quantidade"
+                    disabled={quantity === 10}
+                    onClick={() => setQuantity((value) => Math.min(10, value + 1))}
+                    className="flex size-10 items-center justify-center rounded-lg text-muted-foreground transition hover:bg-accent disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    <Plus className="size-4" aria-hidden />
+                  </button>
+                </div>
+                <p className="text-sm text-muted-foreground">
+                  Total: <strong className="text-foreground">R$ {total.toFixed(2).replace(".", ",")}</strong>
+                </p>
+              </div>
+            </div>
+
+            <Button asChild size="lg" className="mt-7 h-14 w-full rounded-full text-base">
               <a
-                href={`${parish.whatsapp}?text=${encodeURIComponent("Quero comprar a camiseta do jubileu")}`}
+                href={`${parish.whatsapp}?text=${encodeURIComponent(purchaseMessage)}`}
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <MessageCircle className="size-4" aria-hidden /> Comprar camiseta
+                <ShoppingBag className="size-5" aria-hidden />
+                Comprar pelo WhatsApp
               </a>
             </Button>
-            <p className="mt-3 text-xs text-muted-foreground">
-              Faça sua compra pelo WhatsApp oficial da Paróquia Nossa Senhora Aparecida
+            <p className="mt-3 text-center text-xs leading-relaxed text-muted-foreground">
+              A disponibilidade será confirmada pela secretaria paroquial pelo WhatsApp oficial.
             </p>
-          </div>
+
+            <div className="mt-8 grid gap-3 sm:grid-cols-3">
+              <div className="rounded-2xl border border-border bg-surface p-4">
+                <PackageCheck className="size-5 text-primary" aria-hidden />
+                <p className="mt-3 text-xs text-muted-foreground">Disponibilidade</p>
+                <p className="mt-1 text-sm font-semibold">Estoque por lote</p>
+              </div>
+              <div className="rounded-2xl border border-border bg-surface p-4">
+                <Store className="size-5 text-primary" aria-hidden />
+                <p className="mt-3 text-xs text-muted-foreground">Entrega</p>
+                <p className="mt-1 text-sm font-semibold">Retirada na secretaria</p>
+              </div>
+              <div className="rounded-2xl border border-border bg-surface p-4">
+                <BadgeCheck className="size-5 text-primary" aria-hidden />
+                <p className="mt-3 text-xs text-muted-foreground">Garantia</p>
+                <p className="mt-1 text-sm font-semibold">Produto oficial</p>
+              </div>
+            </div>
+          </Reveal>
         </div>
       </section>
     </>
