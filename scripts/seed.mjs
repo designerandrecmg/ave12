@@ -342,6 +342,11 @@ async function main() {
     sort_order INTEGER NOT NULL DEFAULT 0
   )`;
 
+  await sql`CREATE TABLE IF NOT EXISTS event_settings (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL
+  )`;
+
   await sql`CREATE TABLE IF NOT EXISTS albums (
     id SERIAL PRIMARY KEY,
     slug TEXT UNIQUE NOT NULL,
@@ -353,6 +358,11 @@ async function main() {
   )`;
 
   await sql`TRUNCATE news, agenda, timeline, schedules, faq, prizes, albums RESTART IDENTITY`;
+  await sql`TRUNCATE event_settings`;
+  await sql`
+    INSERT INTO event_settings (key, value)
+    VALUES ('show_prizes_date', '2027-04-11'), ('show_prizes_time', '17h')
+  `;
 
   for (const post of news) {
     await sql`

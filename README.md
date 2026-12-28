@@ -149,6 +149,20 @@ VALUES ('Jubileu de Prata', 'NOME DA ATIVIDADE', 'AAAA-MM-DD', 'HORÁRIO', 'LOCA
 
 Substitua os valores de exemplo e insira uma linha para cada atividade. Não execute `npm run db:seed` em um banco com conteúdo próprio, pois ele apaga e recria os dados de exemplo.
 
+## Data do Show de Prêmios no Neon
+
+A data e o horário exibidos na página `/show-de-premios` são lidos da tabela `event_settings`. Execute uma vez a migration `database/migrations/003-show-prizes-event.sql` e atualize os valores diretamente pelo SQL Editor:
+
+```sql
+UPDATE event_settings
+SET value = '2027-04-11'
+WHERE key = 'show_prizes_date';
+
+UPDATE event_settings
+SET value = '17h'
+WHERE key = 'show_prizes_time';
+```
+
 ## Deploy na Vercel
 
 1. Envie o projeto para um repositório Git e importe esse repositório na Vercel.

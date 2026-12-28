@@ -30,6 +30,7 @@ export type CatecheticalLibrary = {
 export type FaqItem = (typeof staticFaq)[number];
 export type PrizeItem = (typeof staticPrizes)[number];
 export type SaintOfDayInfo = { name: string; description: string; url: string };
+export type ShowPrizeEvent = { date: string; time: string };
 
 async function queryNews(): Promise<NewsPost[]> {
   try {
@@ -150,6 +151,30 @@ export const fetchPrizes = createServerFn({ method: "GET" }).handler(async () =>
     return staticPrizes;
   }
 });
+
+export const fetchShowPrizeEvent = createServerFn({ method: "GET" }).handler(
+  async (): Promise<ShowPrizeEvent> => {
+    try {
+      const sql = await getSql();
+      const rows = await sql`
+        SELECT key, value
+        FROM event_settings
+        WHERE key IN ('show_prizes_date', 'show_prizes_time')
+      `;
+      const settings = Object.fromEntries(
+        rows.map((row) => [String(row.key), String(row.value)]),
+      );
+
+      return {
+        date: settings.show_prizes_date ?? "2027-04-11",
+        time: settings.show_prizes_time ?? "17h",
+      };
+    } catch (error) {
+      console.warn("Neon show prize event fallback:", error instanceof Error ? error.message : error);
+      return { date: "2027-04-11", time: "17h" };
+    }
+  },
+);
 
 export const fetchTimeline = createServerFn({ method: "GET" }).handler(async () => {
   try {
