@@ -37,7 +37,7 @@ export const Route = createFileRoute("/camisetas")({
 
 function Camisetas() {
   const adultSizes = ["P", "M", "G", "GG", "XG"];
-  const childSizes = ["06", "08", "10"];
+  const childSizes = ["6", "8", "10", "12", "14"];
   const [sizeCategory, setSizeCategory] = useState("Adulto");
   const [selectedModel, setSelectedModel] = useState("Tradicional");
   const [selectedSize, setSelectedSize] = useState("M");
@@ -150,7 +150,7 @@ function Camisetas() {
                     aria-pressed={sizeCategory === category}
                     onClick={() => {
                       setSizeCategory(category);
-                      setSelectedSize(category === "Adulto" ? "M" : "08");
+                      setSelectedSize(category === "Adulto" ? "M" : "8");
                     }}
                     className={`h-11 rounded-xl border text-sm font-semibold transition ${
                       sizeCategory === category
@@ -163,7 +163,7 @@ function Camisetas() {
                 ))}
               </div>
               <div
-                className={`mt-3 grid gap-2 ${sizeCategory === "Adulto" ? "grid-cols-5" : "grid-cols-3"}`}
+                className="mt-3 grid grid-cols-5 gap-2"
               >
                 {(sizeCategory === "Adulto" ? adultSizes : childSizes).map((size) => (
                   <button
